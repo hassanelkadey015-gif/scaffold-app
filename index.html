@@ -1,1090 +1,1025 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html dir="rtl" lang="ar">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>منظومة الشدة المعدنية — حسن القاضي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
 :root {
   --navy: #1A2332;
-  --navy2: #2D4A6B;
+  --navy2: #243044;
+  --navy3: #2e3d56;
   --amber: #F0A500;
-  --amber-dark: #C88800;
+  --amber2: #ffc53d;
   --rust: #E05C2A;
-  --bg: #E8EDF2;
-  --card: #FFFFFF;
-  --text: #1A2332;
-  --muted: #6B7A8D;
-  --border: #D1D9E0;
-  --green: #2E7D32;
-  --red: #C62828;
-  --shadow: 0 2px 8px rgba(26,35,50,0.10);
-  --radius: 12px;
+  --green: #2ecc71;
+  --red: #e74c3c;
+  --blue: #3498db;
+  --text: #e8edf5;
+  --text2: #9aabc2;
+  --border: #2e3d56;
+  --card: #1e2d42;
+  --radius: 10px;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Cairo',sans-serif; background:var(--navy); color:var(--text); direction:rtl; min-height:100vh; }
 
-/* ───── TOAST ───── */
-#toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; z-index: 9999; display: none; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
-#toast.success { background: var(--green); }
-#toast.error   { background: var(--red); }
+/* ===== TOPBAR ===== */
+#topbar {
+  background:var(--navy2);
+  border-bottom:2px solid var(--amber);
+  padding:0 20px;
+  display:flex; align-items:center; justify-content:space-between;
+  height:56px; position:sticky; top:0; z-index:100;
+  box-shadow:0 2px 12px rgba(0,0,0,0.4);
+}
+#topbar .logo { font-size:17px; font-weight:900; color:var(--amber); display:flex; align-items:center; gap:8px; }
+#topbar .logo span { color:var(--text2); font-weight:400; font-size:13px; }
+#topbar .user-info { display:flex; align-items:center; gap:12px; font-size:13px; }
+#topbar .user-badge { background:var(--amber); color:var(--navy); padding:3px 10px; border-radius:20px; font-weight:700; font-size:12px; }
+#topbar .btn-logout { background:transparent; border:1px solid var(--border); color:var(--text2); padding:5px 12px; border-radius:6px; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; }
+#topbar .btn-logout:hover { border-color:var(--rust); color:var(--rust); }
 
-/* ───── SETUP SCREEN ───── */
-#setup-screen {
-  display: flex; align-items: center; justify-content: center;
-  min-height: 100vh; padding: 20px;
-  background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+/* ===== SIDEBAR ===== */
+#layout { display:flex; min-height:calc(100vh - 56px); }
+#sidebar {
+  width:200px; background:var(--navy2); border-left:1px solid var(--border);
+  padding:16px 0; flex-shrink:0;
 }
-.setup-card {
-  background: var(--card); border-radius: 20px; padding: 40px 36px;
-  width: 100%; max-width: 480px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-  text-align: center;
+.nav-section { padding:6px 16px 2px; font-size:11px; color:var(--text2); text-transform:uppercase; letter-spacing:1px; margin-top:8px; }
+.nav-item {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 20px; cursor:pointer; font-size:14px; color:var(--text2);
+  border-right:3px solid transparent; transition:all .15s;
 }
-.setup-logo { width: 64px; height: 64px; background: var(--navy); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 28px; font-weight: 900; color: var(--amber); }
-.setup-title { font-size: 24px; font-weight: 900; color: var(--navy); margin-bottom: 6px; }
-.setup-sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; line-height: 1.6; }
-.setup-label { display: block; text-align: right; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
-.setup-input {
-  width: 100%; padding: 12px 16px; border: 2px solid var(--border);
-  border-radius: 10px; font-family: 'Cairo', sans-serif; font-size: 13px;
-  color: var(--text); background: #F8FAFC; margin-bottom: 16px;
-  transition: border-color .2s; direction: ltr; text-align: left;
-}
-.setup-input:focus { outline: none; border-color: var(--amber); background: #fff; }
-.sql-toggle { text-align: right; margin-bottom: 16px; }
-.sql-toggle button { background: none; border: none; color: var(--navy2); font-family: 'Cairo', sans-serif; font-size: 13px; cursor: pointer; text-decoration: underline; }
-.sql-box { background: #0D1117; color: #58D68D; border-radius: 10px; padding: 16px; font-size: 11px; direction: ltr; text-align: left; white-space: pre-wrap; margin-bottom: 16px; max-height: 200px; overflow-y: auto; display: none; }
-.btn-primary {
-  width: 100%; padding: 15px; background: var(--amber); color: var(--navy);
-  border: none; border-radius: 12px; font-family: 'Cairo', sans-serif;
-  font-size: 16px; font-weight: 900; cursor: pointer; transition: background .2s;
-}
-.btn-primary:hover { background: var(--amber-dark); }
-.btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+.nav-item:hover { background:var(--navy3); color:var(--text); }
+.nav-item.active { background:rgba(240,165,0,.12); color:var(--amber); border-right-color:var(--amber); font-weight:700; }
+.nav-item .icon { font-size:16px; width:20px; text-align:center; }
 
-/* ───── LOGIN SCREEN ───── */
+/* ===== MAIN ===== */
+#main { flex:1; padding:24px; overflow-y:auto; }
+.page { display:none; }
+.page.active { display:block; }
+
+/* ===== CARDS ===== */
+.page-title { font-size:22px; font-weight:900; color:var(--amber); margin-bottom:20px; display:flex; align-items:center; gap:10px; }
+.stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:24px; }
+.stat-card {
+  background:var(--card); border-radius:var(--radius); padding:18px 16px;
+  border:1px solid var(--border); position:relative; overflow:hidden;
+}
+.stat-card::before { content:''; position:absolute; top:0; right:0; width:3px; height:100%; }
+.stat-card.amber::before { background:var(--amber); }
+.stat-card.green::before { background:var(--green); }
+.stat-card.red::before { background:var(--red); }
+.stat-card.blue::before { background:var(--blue); }
+.stat-card .label { font-size:12px; color:var(--text2); margin-bottom:6px; }
+.stat-card .value { font-size:28px; font-weight:900; }
+.stat-card.amber .value { color:var(--amber); }
+.stat-card.green .value { color:var(--green); }
+.stat-card.red .value { color:var(--red); }
+.stat-card.blue .value { color:var(--blue); }
+
+/* ===== TABLES ===== */
+.table-wrap { background:var(--card); border-radius:var(--radius); border:1px solid var(--border); overflow:hidden; margin-bottom:20px; }
+.table-header { padding:14px 18px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
+.table-header h3 { font-size:15px; font-weight:700; }
+table { width:100%; border-collapse:collapse; }
+th { background:var(--navy3); padding:10px 14px; text-align:right; font-size:12px; color:var(--text2); font-weight:600; border-bottom:1px solid var(--border); }
+td { padding:10px 14px; font-size:13px; border-bottom:1px solid rgba(46,61,86,.5); }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:rgba(255,255,255,.03); }
+.badge {
+  display:inline-block; padding:2px 10px; border-radius:20px; font-size:11px; font-weight:700;
+}
+.badge.وارد { background:rgba(46,204,113,.15); color:var(--green); }
+.badge.صادر { background:rgba(231,76,60,.15); color:var(--red); }
+.badge.مرتجع { background:rgba(52,152,219,.15); color:var(--blue); }
+.badge.تسوية { background:rgba(240,165,0,.15); color:var(--amber); }
+.badge.تحويل { background:rgba(155,89,182,.15); color:#a855f7; }
+
+/* ===== BUTTONS ===== */
+.btn { display:inline-flex; align-items:center; gap:6px; padding:9px 18px; border-radius:7px; border:none; cursor:pointer; font-family:'Cairo',sans-serif; font-size:13px; font-weight:700; transition:all .15s; }
+.btn-primary { background:var(--amber); color:var(--navy); }
+.btn-primary:hover { background:var(--amber2); }
+.btn-success { background:var(--green); color:#fff; }
+.btn-danger { background:var(--red); color:#fff; }
+.btn-ghost { background:transparent; border:1px solid var(--border); color:var(--text2); }
+.btn-ghost:hover { border-color:var(--amber); color:var(--amber); }
+.btn-sm { padding:5px 12px; font-size:12px; }
+
+/* ===== FORMS ===== */
+.form-card { background:var(--card); border-radius:var(--radius); border:1px solid var(--border); padding:24px; margin-bottom:20px; }
+.form-card h3 { font-size:16px; font-weight:700; margin-bottom:18px; color:var(--amber); }
+.form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
+.form-group { display:flex; flex-direction:column; gap:5px; }
+.form-group label { font-size:12px; color:var(--text2); font-weight:600; }
+.form-group input, .form-group select, .form-group textarea {
+  background:var(--navy3); border:1px solid var(--border); border-radius:7px;
+  color:var(--text); padding:9px 12px; font-family:'Cairo',sans-serif; font-size:13px;
+  outline:none; transition:border .15s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--amber); }
+.form-group select option { background:var(--navy2); }
+.form-actions { margin-top:18px; display:flex; gap:10px; }
+
+/* ===== LOGIN ===== */
 #login-screen {
-  display: none; align-items: center; justify-content: center;
-  min-height: 100vh; padding: 20px;
-  background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+  display:flex; align-items:center; justify-content:center;
+  min-height:100vh; background:var(--navy);
 }
-.login-card {
-  background: var(--card); border-radius: 20px; padding: 40px 36px;
-  width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-  text-align: center;
+.login-box {
+  background:var(--card); border-radius:14px; border:1px solid var(--border);
+  padding:40px; width:360px; box-shadow:0 20px 60px rgba(0,0,0,.5);
 }
-.login-logo { font-size: 40px; margin-bottom: 12px; }
-.login-title { font-size: 22px; font-weight: 900; color: var(--navy); margin-bottom: 4px; }
-.login-sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+.login-logo { text-align:center; margin-bottom:30px; }
+.login-logo h1 { font-size:22px; font-weight:900; color:var(--amber); }
+.login-logo p { font-size:13px; color:var(--text2); margin-top:4px; }
+.login-box .form-group { margin-bottom:14px; }
+.login-box .btn { width:100%; justify-content:center; padding:12px; font-size:15px; margin-top:6px; }
+.login-error { background:rgba(231,76,60,.15); border:1px solid rgba(231,76,60,.3); color:var(--red); padding:10px 14px; border-radius:7px; font-size:13px; margin-top:10px; display:none; }
 
-/* ───── APP SHELL ───── */
-#app { display: none; min-height: 100vh; }
-.app-header {
-  background: var(--navy); color: #fff; padding: 0 20px;
-  height: 60px; display: flex; align-items: center; justify-content: space-between;
-  position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+/* ===== FILTERS ===== */
+.filter-bar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; align-items:center; }
+.filter-bar select, .filter-bar input { background:var(--navy3); border:1px solid var(--border); border-radius:7px; color:var(--text); padding:7px 12px; font-family:'Cairo',sans-serif; font-size:13px; outline:none; }
+.filter-bar select:focus, .filter-bar input:focus { border-color:var(--amber); }
+
+/* ===== MODAL ===== */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:200; align-items:center; justify-content:center; }
+.modal-overlay.open { display:flex; }
+.modal { background:var(--card); border-radius:14px; border:1px solid var(--border); padding:28px; width:90%; max-width:560px; max-height:90vh; overflow-y:auto; }
+.modal h3 { font-size:18px; font-weight:900; color:var(--amber); margin-bottom:20px; }
+.modal-actions { margin-top:20px; display:flex; gap:10px; justify-content:flex-end; }
+
+/* ===== TOAST ===== */
+#toast { position:fixed; bottom:24px; left:24px; z-index:300; display:flex; flex-direction:column; gap:8px; }
+.toast-item { background:var(--navy2); border:1px solid var(--border); border-radius:8px; padding:12px 18px; font-size:13px; display:flex; align-items:center; gap:10px; min-width:260px; box-shadow:0 4px 20px rgba(0,0,0,.4); animation:slideIn .3s; }
+.toast-item.success { border-color:var(--green); }
+.toast-item.error { border-color:var(--red); }
+@keyframes slideIn { from { transform:translateX(-20px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+
+/* ===== EMPTY ===== */
+.empty-state { text-align:center; padding:60px 20px; color:var(--text2); }
+.empty-state .icon { font-size:48px; margin-bottom:12px; }
+.empty-state p { font-size:14px; }
+
+/* ===== LOADING ===== */
+.loading { text-align:center; padding:40px; color:var(--text2); }
+.spinner { width:32px; height:32px; border:3px solid var(--border); border-top-color:var(--amber); border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 12px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* ===== SITE SELECTOR (admin) ===== */
+.site-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:20px; }
+.site-tab { padding:6px 14px; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer; border:1px solid var(--border); color:var(--text2); background:transparent; transition:all .15s; font-family:'Cairo',sans-serif; }
+.site-tab:hover { border-color:var(--amber); color:var(--amber); }
+.site-tab.active { background:var(--amber); color:var(--navy); border-color:var(--amber); }
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:700px) {
+  #sidebar { display:none; }
+  #main { padding:14px; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
 }
-.app-header-title { font-size: 16px; font-weight: 900; }
-.app-header-title span { color: var(--amber); }
-.header-actions { display: flex; gap: 10px; align-items: center; }
-.user-badge { background: var(--amber); color: var(--navy); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-.btn-logout { background: none; border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 6px 14px; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 12px; cursor: pointer; }
-.btn-logout:hover { background: rgba(255,255,255,0.1); }
-
-/* ───── NAV TABS ───── */
-.nav-tabs {
-  background: var(--card); border-bottom: 2px solid var(--border);
-  display: flex; overflow-x: auto; padding: 0 16px;
-  scrollbar-width: none; position: sticky; top: 60px; z-index: 99;
-}
-.nav-tabs::-webkit-scrollbar { display: none; }
-.nav-tab {
-  padding: 14px 20px; font-size: 13px; font-weight: 700; color: var(--muted);
-  border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap;
-  transition: all .2s; background: none; border-top: none; border-left: none; border-right: none;
-  font-family: 'Cairo', sans-serif;
-}
-.nav-tab.active { color: var(--navy); border-bottom-color: var(--amber); }
-.nav-tab:hover { color: var(--navy); }
-
-/* ───── MAIN CONTENT ───── */
-.main { padding: 20px; max-width: 1200px; margin: 0 auto; }
-.page { display: none; }
-.page.active { display: block; }
-
-/* ───── CARDS / GRID ───── */
-.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
-.section-title { font-size: 18px; font-weight: 900; color: var(--navy); }
-.btn-add { background: var(--amber); color: var(--navy); border: none; padding: 10px 20px; border-radius: 10px; font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background .2s; }
-.btn-add:hover { background: var(--amber-dark); }
-.btn-sm { padding: 6px 14px; font-size: 12px; border-radius: 8px; }
-.btn-danger { background: #FFF0EE; color: var(--rust); border: 1px solid #FFCCC5; border-radius: 8px; padding: 6px 14px; font-family: 'Cairo', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; }
-.btn-danger:hover { background: var(--rust); color: #fff; }
-.btn-outline { background: #fff; color: var(--navy2); border: 1.5px solid var(--navy2); border-radius: 8px; padding: 6px 14px; font-family: 'Cairo', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; }
-.btn-outline:hover { background: var(--navy2); color: #fff; }
-
-.sites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-.site-card {
-  background: var(--card); border-radius: var(--radius); padding: 20px;
-  box-shadow: var(--shadow); border: 1.5px solid transparent;
-  cursor: pointer; transition: all .2s;
-}
-.site-card:hover { border-color: var(--amber); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(240,165,0,0.15); }
-.site-card.selected { border-color: var(--amber); background: #FFFBF0; }
-.site-name { font-size: 16px; font-weight: 900; color: var(--navy); margin-bottom: 8px; }
-.site-stats { display: flex; gap: 12px; }
-.site-stat { font-size: 11px; color: var(--muted); }
-.site-stat strong { color: var(--navy); font-size: 13px; display: block; }
-
-/* ───── STATS ROW ───── */
-.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-bottom: 24px; }
-.stat-card { background: var(--card); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
-.stat-label { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
-.stat-value { font-size: 28px; font-weight: 900; color: var(--navy); line-height: 1; }
-.stat-value.amber { color: var(--amber-dark); }
-.stat-value.rust  { color: var(--rust); }
-.stat-value.green { color: var(--green); }
-
-/* ───── TABLE ───── */
-.table-wrap { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-.table-toolbar { padding: 14px 16px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-.search-box { flex: 1; min-width: 180px; padding: 8px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 13px; color: var(--text); background: #F8FAFC; }
-.search-box:focus { outline: none; border-color: var(--amber); }
-table { width: 100%; border-collapse: collapse; }
-thead { background: #F4F7FA; }
-th { padding: 12px 16px; text-align: right; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--border); }
-td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid #F0F3F7; }
-tr:last-child td { border-bottom: none; }
-tr:hover td { background: #FAFBFD; }
-.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
-.badge-in  { background: #E8F5E9; color: var(--green); }
-.badge-out { background: #FFF3E0; color: #E65100; }
-.badge-ret { background: #E3F2FD; color: #1565C0; }
-.badge-adj { background: #F3E5F5; color: #6A1B9A; }
-.num { font-weight: 700; font-size: 14px; }
-.num.pos { color: var(--green); }
-.num.neg { color: var(--red); }
-
-/* ───── MODAL ───── */
-.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
-.overlay.open { display: flex; }
-.modal { background: var(--card); border-radius: 20px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
-.modal-title { font-size: 20px; font-weight: 900; color: var(--navy); margin-bottom: 24px; }
-.form-group { margin-bottom: 16px; }
-.form-label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
-.form-input, .form-select { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'Cairo', sans-serif; font-size: 14px; color: var(--text); background: #F8FAFC; transition: border-color .2s; }
-.form-input:focus, .form-select:focus { outline: none; border-color: var(--amber); background: #fff; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.modal-actions { display: flex; gap: 12px; margin-top: 24px; }
-.modal-actions .btn-primary { flex: 1; }
-.btn-cancel { flex: 1; background: #F4F7FA; color: var(--muted); border: none; border-radius: 12px; font-family: 'Cairo', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; padding: 15px; }
-.btn-cancel:hover { background: var(--border); }
-
-/* ───── ADMIN: USERS ───── */
-.users-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-.user-card { background: var(--card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
-.user-name { font-size: 15px; font-weight: 900; color: var(--navy); }
-.user-email { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-.user-role-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
-.role-admin { background: #FFF3CD; color: #856404; }
-.role-site  { background: #D1ECF1; color: #0C5460; }
-
-/* ───── EMPTY STATE ───── */
-.empty { text-align: center; padding: 60px 20px; color: var(--muted); }
-.empty-icon { font-size: 48px; margin-bottom: 12px; }
-.empty-text { font-size: 15px; font-weight: 600; }
-.empty-sub  { font-size: 13px; margin-top: 6px; }
-
-/* ───── SITE SELECTOR (for movements) ───── */
-.site-selector { margin-bottom: 20px; }
-.site-selector select { width: 100%; padding: 12px 16px; border: 2px solid var(--amber); border-radius: 12px; font-family: 'Cairo', sans-serif; font-size: 15px; font-weight: 700; color: var(--navy); background: #FFFBF0; cursor: pointer; }
-.site-selector select:focus { outline: none; }
-
-/* ───── BALANCE TABLE special ───── */
-.balance-table td:nth-child(3), .balance-table td:nth-child(4),
-.balance-table td:nth-child(5), .balance-table td:nth-child(6),
-.balance-table td:nth-child(7) { text-align: center; font-weight: 700; }
-
-/* ───── MOBILE ───── */
-@media (max-width: 600px) {
-  .main { padding: 14px; }
-  .form-row { grid-template-columns: 1fr; }
-  .stats-row { grid-template-columns: 1fr 1fr; }
-  .modal { padding: 20px; }
-  .setup-card, .login-card { padding: 28px 20px; }
-  th, td { padding: 10px 10px; font-size: 12px; }
-  .site-name { font-size: 14px; }
-}
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 
-<div id="toast"></div>
-
-<!-- ══════════════════════════════════════════
-     SETUP SCREEN
-══════════════════════════════════════════ -->
-<div id="setup-screen">
-  <div class="setup-card">
-    <div class="setup-logo">ح</div>
-    <div class="setup-title">منظومة الشدة المعدنية</div>
-    <div class="setup-sub">لبدء العمل، أدخل بيانات مشروعك على <strong>Supabase</strong>.<br>ستجدها في: API → Project Settings</div>
-
-    <label class="setup-label">Supabase URL</label>
-    <input id="sb-url" class="setup-input" type="url" placeholder="https://xxxxxxxxxxx.supabase.co" value="">
-
-    <label class="setup-label">Supabase Anon Key</label>
-    <input id="sb-key" class="setup-input" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." value="">
-
-    <div class="sql-toggle">
-      <button onclick="toggleSQL()">📋 كود SQL لإنشاء قاعدة البيانات (اضغط للعرض)</button>
-    </div>
-    <div class="sql-box" id="sql-box"></div>
-
-    <button class="btn-primary" id="setup-btn" onclick="saveSetup()">✓ حفظ والمتابعة</button>
-  </div>
-</div>
-
-<!-- ══════════════════════════════════════════
-     LOGIN SCREEN
-══════════════════════════════════════════ -->
+<!-- LOGIN -->
 <div id="login-screen">
-  <div class="login-card">
-    <div class="login-logo">🏗️</div>
-    <div class="login-title">منظومة الشدة المعدنية</div>
-    <div class="login-sub">سجّل دخولك للمتابعة</div>
-
-    <label class="setup-label">البريد الإلكتروني</label>
-    <input id="login-email" class="setup-input" type="email" placeholder="admin@example.com">
-    <label class="setup-label">كلمة المرور</label>
-    <input id="login-password" class="setup-input" type="password" placeholder="••••••••">
-    <button class="btn-primary" id="login-btn" onclick="doLogin()">دخول</button>
+  <div class="login-box">
+    <div class="login-logo">
+      <h1>🏗️ منظومة الشدة المعدنية</h1>
+      <p>حسن شريف القاضي</p>
+    </div>
+    <div class="form-group">
+      <label>اسم المستخدم</label>
+      <input type="text" id="login-user" placeholder="hassan" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>كلمة السر</label>
+      <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">دخول</button>
+    <div class="login-error" id="login-error"></div>
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════
-     MAIN APP
-══════════════════════════════════════════ -->
-<div id="app">
-  <header class="app-header">
-    <div class="app-header-title">منظومة <span>الشدة المعدنية</span></div>
-    <div class="header-actions">
-      <span class="user-badge" id="user-badge">...</span>
+<!-- APP -->
+<div id="app" style="display:none">
+  <!-- Topbar -->
+  <div id="topbar">
+    <div class="logo">🏗️ منظومة الشدة المعدنية <span id="site-label"></span></div>
+    <div class="user-info">
+      <span id="user-name"></span>
+      <span class="user-badge" id="user-role"></span>
       <button class="btn-logout" onclick="doLogout()">خروج</button>
     </div>
-  </header>
+  </div>
 
-  <nav class="nav-tabs" id="nav-tabs">
-    <button class="nav-tab active" onclick="showPage('dashboard')" data-page="dashboard">📊 الرئيسية</button>
-    <button class="nav-tab" onclick="showPage('movements')" data-page="movements">📦 الحركات</button>
-    <button class="nav-tab" onclick="showPage('balances')" data-page="balances">📋 الأرصدة</button>
-    <button class="nav-tab" onclick="showPage('sites')" data-page="sites" id="tab-sites">🏗️ المواقع</button>
-    <button class="nav-tab" onclick="showPage('users')" data-page="users" id="tab-users">👥 المستخدمين</button>
-  </nav>
-
-  <div class="main">
-
-    <!-- ── DASHBOARD ── -->
-    <div class="page active" id="page-dashboard">
-      <div class="stats-row" id="dash-stats">
-        <div class="stat-card"><div class="stat-label">إجمالي المواقع</div><div class="stat-value" id="d-sites">-</div></div>
-        <div class="stat-card"><div class="stat-label">إجمالي الأصناف</div><div class="stat-value amber" id="d-items">-</div></div>
-        <div class="stat-card"><div class="stat-label">حركات اليوم</div><div class="stat-value" id="d-today">-</div></div>
-        <div class="stat-card"><div class="stat-label">إجمالي الحركات</div><div class="stat-value" id="d-total">-</div></div>
+  <div id="layout">
+    <!-- Sidebar -->
+    <div id="sidebar">
+      <div class="nav-section">الرئيسية</div>
+      <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+        <span class="icon">📊</span> لوحة التحكم
       </div>
-      <div class="section-header">
-        <div class="section-title">آخر الحركات</div>
+
+      <div class="nav-section">الحركات</div>
+      <div class="nav-item" onclick="showPage('movements')" id="nav-movements">
+        <span class="icon">🔄</span> سجل الحركات
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>التاريخ</th><th>الموقع</th><th>الصنف</th><th>النوع</th><th>الكمية</th><th>المقاول</th></tr></thead>
-          <tbody id="recent-tbody"><tr><td colspan="6" class="empty">جارٍ التحميل...</td></tr></tbody>
-        </table>
+      <div class="nav-item" onclick="showPage('add-movement')" id="nav-add-movement">
+        <span class="icon">➕</span> إضافة حركة
+      </div>
+      <div class="nav-item" onclick="showPage('transfer')" id="nav-transfer">
+        <span class="icon">↔️</span> تحويل بين مواقع
+      </div>
+
+      <div class="nav-section">المخزون</div>
+      <div class="nav-item" onclick="showPage('inventory')" id="nav-inventory">
+        <span class="icon">📦</span> الأرصدة الحالية
+      </div>
+
+      <div class="nav-section" id="admin-nav-section">الإدارة</div>
+      <div class="nav-item" onclick="showPage('contractors')" id="nav-contractors">
+        <span class="icon">👷</span> المقاولين
+      </div>
+      <div class="nav-item" onclick="showPage('sites')" id="nav-sites">
+        <span class="icon">📍</span> المواقع
+      </div>
+      <div class="nav-item" onclick="showPage('items')" id="nav-items">
+        <span class="icon">🔩</span> الأصناف
       </div>
     </div>
 
-    <!-- ── MOVEMENTS ── -->
-    <div class="page" id="page-movements">
-      <div class="section-header">
-        <div class="section-title">الحركات</div>
-        <button class="btn-add" onclick="openMovModal()">+ إضافة حركة</button>
+    <!-- Main -->
+    <div id="main">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-title">📊 لوحة التحكم</div>
+        <div class="stats-grid" id="dash-stats">
+          <div class="stat-card amber"><div class="label">إجمالي الأصناف</div><div class="value" id="stat-items">—</div></div>
+          <div class="stat-card blue"><div class="label">المواقع النشطة</div><div class="value" id="stat-sites">—</div></div>
+          <div class="stat-card green"><div class="label">إجمالي الوارد</div><div class="value" id="stat-in">—</div></div>
+          <div class="stat-card red"><div class="label">إجمالي الصادر</div><div class="value" id="stat-out">—</div></div>
+        </div>
+
+        <!-- آخر الحركات -->
+        <div class="table-wrap">
+          <div class="table-header">
+            <h3>🔄 آخر الحركات</h3>
+            <button class="btn btn-ghost btn-sm" onclick="showPage('movements')">عرض الكل</button>
+          </div>
+          <div id="dash-movements-wrap">
+            <div class="loading"><div class="spinner"></div>جاري التحميل...</div>
+          </div>
+        </div>
       </div>
-      <div class="site-selector" id="mov-site-filter-wrap">
-        <select id="mov-site-filter" onchange="loadMovements()">
-          <option value="">كل المواقع</option>
-        </select>
-      </div>
-      <div class="table-wrap">
-        <div class="table-toolbar">
-          <input class="search-box" placeholder="بحث عن صنف أو مقاول..." id="mov-search" oninput="filterMovements()">
-          <select class="form-select" id="mov-type-filter" onchange="filterMovements()" style="width:auto;min-width:140px;">
-            <option value="">كل الأنواع</option>
-            <option value="وارد">وارد</option>
-            <option value="صادر">صادر</option>
-            <option value="مرتجع">مرتجع</option>
-            <option value="تسوية">تسوية</option>
+
+      <!-- MOVEMENTS -->
+      <div class="page" id="page-movements">
+        <div class="page-title">🔄 سجل الحركات</div>
+        <div class="filter-bar">
+          <select id="filter-site" onchange="loadMovements()">
+            <option value="">كل المواقع</option>
           </select>
+          <select id="filter-type" onchange="loadMovements()">
+            <option value="">كل الأنواع</option>
+            <option>وارد</option><option>صادر</option><option>مرتجع</option><option>تسوية</option><option>تحويل</option>
+          </select>
+          <select id="filter-item" onchange="loadMovements()">
+            <option value="">كل الأصناف</option>
+          </select>
+          <input type="date" id="filter-from" onchange="loadMovements()" placeholder="من تاريخ">
+          <input type="date" id="filter-to" onchange="loadMovements()" placeholder="إلى تاريخ">
+          <button class="btn btn-ghost btn-sm" onclick="clearFilters()">مسح الفلاتر</button>
         </div>
-        <table>
-          <thead><tr><th>التاريخ</th><th>الموقع</th><th>الصنف</th><th>النوع</th><th>الكمية</th><th>المقاول/ملاحظة</th><th></th></tr></thead>
-          <tbody id="mov-tbody"><tr><td colspan="7" class="empty">جارٍ التحميل...</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ── BALANCES ── -->
-    <div class="page" id="page-balances">
-      <div class="section-header">
-        <div class="section-title">أرصدة المواقع</div>
-        <button class="btn-add btn-sm" onclick="exportBalances()">⬇ تصدير</button>
-      </div>
-      <div class="site-selector">
-        <select id="bal-site-filter" onchange="loadBalances()">
-          <option value="">اختر موقعاً لعرض أرصدته</option>
-        </select>
-      </div>
-      <div class="table-wrap">
-        <div class="table-toolbar">
-          <input class="search-box" placeholder="بحث عن صنف..." id="bal-search" oninput="filterBalances()">
+        <div class="table-wrap">
+          <div id="movements-wrap">
+            <div class="loading"><div class="spinner"></div>جاري التحميل...</div>
+          </div>
         </div>
-        <table class="balance-table">
-          <thead><tr><th>#</th><th>الصنف</th><th>الوارد</th><th>الصادر</th><th>المرتجع</th><th>التسوية</th><th>الرصيد</th></tr></thead>
-          <tbody id="bal-tbody"><tr><td colspan="7" class="empty">اختر موقعاً أعلاه</td></tr></tbody>
-        </table>
       </div>
-    </div>
 
-    <!-- ── SITES ── -->
-    <div class="page" id="page-sites">
-      <div class="section-header">
-        <div class="section-title">المواقع</div>
-        <button class="btn-add" onclick="openSiteModal()" id="add-site-btn">+ موقع جديد</button>
+      <!-- ADD MOVEMENT -->
+      <div class="page" id="page-add-movement">
+        <div class="page-title">➕ إضافة حركة</div>
+        <div class="form-card">
+          <h3>بيانات الحركة</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>التاريخ</label>
+              <input type="date" id="mv-date">
+            </div>
+            <div class="form-group">
+              <label>الموقع</label>
+              <select id="mv-site" onchange="loadContractorsForSite()">
+                <option value="">اختر الموقع</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>الصنف</label>
+              <select id="mv-item">
+                <option value="">اختر الصنف</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>نوع الحركة</label>
+              <select id="mv-type" onchange="onMoveTypeChange()">
+                <option value="">اختر</option>
+                <option>وارد</option>
+                <option>صادر</option>
+                <option>مرتجع</option>
+                <option>تسوية</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>الكمية</label>
+              <input type="number" id="mv-qty" min="1" placeholder="0">
+            </div>
+            <div class="form-group" id="mv-contractor-group" style="display:none">
+              <label>المقاول (اختياري)</label>
+              <select id="mv-contractor">
+                <option value="">بدون مقاول</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:14px">
+            <label>ملاحظات</label>
+            <textarea id="mv-note" rows="2" placeholder="ملاحظات إضافية..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveMovement()">💾 حفظ الحركة</button>
+            <button class="btn btn-ghost" onclick="resetMovementForm()">إعادة تعيين</button>
+          </div>
+        </div>
       </div>
-      <div class="sites-grid" id="sites-grid">
-        <div class="empty"><div class="empty-icon">🏗️</div><div class="empty-text">جارٍ تحميل المواقع...</div></div>
-      </div>
-    </div>
 
-    <!-- ── USERS (admin only) ── -->
-    <div class="page" id="page-users">
-      <div class="section-header">
-        <div class="section-title">إدارة المستخدمين</div>
-        <button class="btn-add" onclick="openUserModal()">+ مستخدم جديد</button>
+      <!-- TRANSFER -->
+      <div class="page" id="page-transfer">
+        <div class="page-title">↔️ تحويل بين مواقع</div>
+        <div class="form-card">
+          <h3>بيانات التحويل</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>التاريخ</label>
+              <input type="date" id="tr-date">
+            </div>
+            <div class="form-group">
+              <label>الصنف</label>
+              <select id="tr-item">
+                <option value="">اختر الصنف</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>من موقع (المصدر)</label>
+              <select id="tr-from">
+                <option value="">اختر</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>إلى موقع (الوجهة)</label>
+              <select id="tr-to">
+                <option value="">اختر</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>الكمية</label>
+              <input type="number" id="tr-qty" min="1" placeholder="0">
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:14px">
+            <label>ملاحظات</label>
+            <textarea id="tr-note" rows="2" placeholder="سبب التحويل..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveTransfer()">↔️ تنفيذ التحويل</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header"><h3>سجل التحويلات</h3></div>
+          <div id="transfers-wrap">
+            <div class="loading"><div class="spinner"></div></div>
+          </div>
+        </div>
       </div>
-      <div class="users-grid" id="users-grid">
-        <div class="empty"><div class="empty-icon">👥</div><div class="empty-text">جارٍ التحميل...</div></div>
-      </div>
-    </div>
 
-  </div><!-- .main -->
-</div><!-- #app -->
+      <!-- INVENTORY -->
+      <div class="page" id="page-inventory">
+        <div class="page-title">📦 الأرصدة الحالية</div>
+        <div class="filter-bar">
+          <select id="inv-site" onchange="loadInventory()">
+            <option value="">كل المواقع</option>
+          </select>
+          <input type="text" id="inv-search" oninput="filterInventoryTable()" placeholder="بحث عن صنف...">
+        </div>
+        <div class="table-wrap">
+          <div id="inventory-wrap">
+            <div class="loading"><div class="spinner"></div>جاري التحميل...</div>
+          </div>
+        </div>
+      </div>
 
-<!-- ══ MODAL: MOVEMENT ══ -->
-<div class="overlay" id="mov-modal">
-  <div class="modal">
-    <div class="modal-title">إضافة حركة جديدة</div>
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">الموقع</label>
-        <select class="form-select" id="m-site"></select>
+      <!-- CONTRACTORS -->
+      <div class="page" id="page-contractors">
+        <div class="page-title">👷 المقاولين</div>
+        <div class="form-card">
+          <h3>إضافة مقاول جديد</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم المقاول</label>
+              <input type="text" id="con-name" placeholder="اسم المقاول">
+            </div>
+            <div class="form-group">
+              <label>الموقع</label>
+              <select id="con-site">
+                <option value="">اختر الموقع</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveContractor()">➕ إضافة</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header"><h3>قائمة المقاولين</h3></div>
+          <div id="contractors-wrap">
+            <div class="loading"><div class="spinner"></div></div>
+          </div>
+        </div>
       </div>
-      <div class="form-group">
-        <label class="form-label">التاريخ</label>
-        <input class="form-input" type="date" id="m-date">
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">الصنف</label>
-      <select class="form-select" id="m-item"></select>
-    </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">نوع الحركة</label>
-        <select class="form-select" id="m-type">
-          <option value="وارد">📥 وارد</option>
-          <option value="صادر">📤 صادر</option>
-          <option value="مرتجع">↩️ مرتجع</option>
-          <option value="تسوية">⚖️ تسوية</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">الكمية</label>
-        <input class="form-input" type="number" id="m-qty" min="1" placeholder="0">
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">المقاول / ملاحظة (اختياري)</label>
-      <input class="form-input" type="text" id="m-note" placeholder="مثال: السيد العادلي">
-    </div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal('mov-modal')">إلغاء</button>
-      <button class="btn-primary" onclick="saveMovement()">حفظ الحركة</button>
-    </div>
-  </div>
-</div>
 
-<!-- ══ MODAL: SITE ══ -->
-<div class="overlay" id="site-modal">
-  <div class="modal">
-    <div class="modal-title" id="site-modal-title">إضافة موقع جديد</div>
-    <div class="form-group">
-      <label class="form-label">اسم الموقع</label>
-      <input class="form-input" type="text" id="s-name" placeholder="مثال: صواري 40 ويست">
-    </div>
-    <div class="form-group">
-      <label class="form-label">الوصف (اختياري)</label>
-      <input class="form-input" type="text" id="s-desc" placeholder="وصف مختصر للموقع">
-    </div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal('site-modal')">إلغاء</button>
-      <button class="btn-primary" onclick="saveSite()">حفظ الموقع</button>
-    </div>
-  </div>
-</div>
+      <!-- SITES -->
+      <div class="page" id="page-sites">
+        <div class="page-title">📍 المواقع</div>
+        <div class="form-card">
+          <h3>إضافة موقع جديد</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم الموقع</label>
+              <input type="text" id="site-name" placeholder="اسم الموقع">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveSite()">➕ إضافة</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div id="sites-wrap">
+            <div class="loading"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
 
-<!-- ══ MODAL: USER ══ -->
-<div class="overlay" id="user-modal">
-  <div class="modal">
-    <div class="modal-title">إضافة مستخدم جديد</div>
-    <div class="form-group">
-      <label class="form-label">الاسم</label>
-      <input class="form-input" type="text" id="u-name" placeholder="اسم المستخدم">
-    </div>
-    <div class="form-group">
-      <label class="form-label">البريد الإلكتروني</label>
-      <input class="form-input" type="email" id="u-email" placeholder="user@example.com">
-    </div>
-    <div class="form-group">
-      <label class="form-label">كلمة المرور</label>
-      <input class="form-input" type="password" id="u-password" placeholder="••••••••">
-    </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">الصلاحية</label>
-        <select class="form-select" id="u-role" onchange="toggleUserSite()">
-          <option value="admin">مدير عام</option>
-          <option value="site_manager">مشرف موقع</option>
-        </select>
+      <!-- ITEMS -->
+      <div class="page" id="page-items">
+        <div class="page-title">🔩 الأصناف</div>
+        <div class="form-card">
+          <h3>إضافة صنف جديد</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم الصنف</label>
+              <input type="text" id="item-name" placeholder="اسم الصنف">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveItem()">➕ إضافة</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div id="items-wrap">
+            <div class="loading"><div class="spinner"></div></div>
+          </div>
+        </div>
       </div>
-      <div class="form-group" id="u-site-group">
-        <label class="form-label">الموقع المخصص</label>
-        <select class="form-select" id="u-site"></select>
-      </div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal('user-modal')">إلغاء</button>
-      <button class="btn-primary" onclick="saveUser()">إنشاء مستخدم</button>
-    </div>
-  </div>
-</div>
+
+    </div><!-- /main -->
+  </div><!-- /layout -->
+</div><!-- /app -->
+
+<!-- TOAST -->
+<div id="toast"></div>
 
 <script>
-// ══════════════════════════════════════════
-// CONFIG & STATE
-// ══════════════════════════════════════════
-const SQL_SCHEMA = `-- ١) جدول المواقع
-create table if not exists sites (
-  id uuid primary key default gen_random_uuid(),
-  name text not null unique,
-  description text,
-  is_active boolean default true,
-  created_at timestamptz default now()
-);
+// ===== CONFIG =====
+const SB_URL = 'https://blmrtbtrrvhvmkyehzgt.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsbXJ0YnRycnZodm1reWVoemd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjUzNTksImV4cCI6MjExMjA0MTM1OX0.TUpHJWNmlkYoG6nZeGKuU0kjuE3eyEBioQ7wwAx0j6c';
 
--- ٢) جدول الأصناف
-create table if not exists items (
-  id uuid primary key default gen_random_uuid(),
-  code text,
-  name text not null unique,
-  unit text default 'قطعة',
-  category text,
-  created_at timestamptz default now()
-);
+let TOKEN = null, USER_ID = null, USER_ROLE = 'admin', USER_SITE_ID = null;
+let allSites = [], allItems = [], allContractors = [];
 
--- ٣) جدول المستخدمين (profile)
-create table if not exists user_profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
-  full_name text,
-  role text default 'site_manager', -- 'admin' | 'site_manager'
-  site_id uuid references sites(id),
-  created_at timestamptz default now()
-);
-
--- ٤) جدول الحركات
-create table if not exists movements (
-  id uuid primary key default gen_random_uuid(),
-  site_id uuid not null references sites(id) on delete cascade,
-  item_id uuid not null references items(id) on delete cascade,
-  movement_date date not null default current_date,
-  movement_type text not null check (movement_type in ('وارد','صادر','مرتجع','تسوية')),
-  quantity integer not null,
-  contractor text,
-  note text,
-  created_by uuid references auth.users(id),
-  created_at timestamptz default now()
-);
-
--- ٥) RLS (Row Level Security)
-alter table sites enable row level security;
-alter table items enable row level security;
-alter table movements enable row level security;
-alter table user_profiles enable row level security;
-
--- سياسة: أدمن يرى كل شيء، مشرف موقع يرى موقعه فقط
-create policy "read_sites" on sites for select using (true);
-create policy "write_sites" on sites for all using (
-  exists (select 1 from user_profiles where id = auth.uid() and role = 'admin')
-);
-create policy "read_items" on items for select using (true);
-create policy "write_items" on items for all using (
-  exists (select 1 from user_profiles where id = auth.uid() and role = 'admin')
-);
-create policy "read_movements" on movements for select using (
-  exists (select 1 from user_profiles p where p.id = auth.uid()
-    and (p.role = 'admin' or p.site_id = movements.site_id))
-);
-create policy "write_movements" on movements for insert with check (
-  exists (select 1 from user_profiles p where p.id = auth.uid()
-    and (p.role = 'admin' or p.site_id = movements.site_id))
-);
-create policy "read_profiles" on user_profiles for select using (
-  auth.uid() = id or exists (select 1 from user_profiles where id = auth.uid() and role = 'admin')
-);
-
--- ٦) إدراج الأصناف الأساسية
-insert into items (name, category) values
-('فريم تليسكوبى','فريمات'),
-('شباك واجهة 2 متر','شبابيك'),('شباك هندي 1.80 متر','شبابيك'),
-('شباك واجهة 1.60 متر','شبابيك'),('شباك هندي 1.50 متر','شبابيك'),
-('شباك واجهة 1 متر','شبابيك'),
-('مقص 2.40 متر','مقصات'),('مقص 1.76 متر','مقصات'),
-('مقص 1.50 متر','مقصات'),('مقص 1.34 متر','مقصات'),
-('مقص 1.20 متر','مقصات'),('مقص 3 متر','مقصات'),
-('كوباية هندى','اكسسوارات'),('فتيل يوهيد','اكسسوارات'),
-('قاعدة بى هيد','قواعد'),('قاعدة بوست','قواعد'),
-('ماسورة 1.50 بوصة × 6 متر','مواسير'),('ماسورة 1.50 بوصة × 5 متر','مواسير'),
-('ماسورة 1.50 بوصة × 4.50 متر','مواسير'),('ماسورة 1.50 بوصة × 4 متر','مواسير'),
-('ماسورة 1.50 بوصة × 3.50 متر','مواسير'),('ماسورة 1.50 بوصة × 3 متر','مواسير'),
-('ماسورة 1.50 بوصة × 2.50 متر','مواسير'),('ماسورة 1.50 بوصة × 2 متر','مواسير'),
-('ماسورة 1.50 بوصة × 1.50 متر','مواسير'),('ماسورة 1.50 بوصة × 1 متر','مواسير'),
-('ماسورة 1.50 بوصة × 70 سم','مواسير'),
-('كلبس متحرك 1.50×1.50 بوصة','كلابس'),('كلبس ثابت 1.50×1.50 بوصة','كلابس'),
-('كلبس ثابت 1.5×2 بوصة','كلابس'),('كلبس متحرك 1.5×2 بوصة','كلابس'),
-('كلبس فراشة','كلابس'),('كلبس كف','كلابس'),('كلبس وصلة','كلابس'),('كلبس SK','كلابس'),
-('حواجز','متفرقات'),
-('ألواح بنط 4.50 متر','ألواح'),('ألواح بنط 4 متر','ألواح'),
-('ألواح بنط 3 متر','ألواح'),('ألواح بنط 2.50 متر','ألواح'),
-('ألواح بنط 2 متر','ألواح'),('ألواح بنط 1.50 متر','ألواح'),
-('مشاية حديد 4 متر','مشايات'),('مشاية حديد 2 متر','مشايات'),
-('مارينا 5 متر','مارينا'),('مارينا 4 متر','مارينا'),
-('مارينا 3 متر','مارينا'),('ماكينة مارينا','مارينا'),
-('سلم 6 متر','سلالم'),('سلم 5 متر','سلالم'),('سلم 4 متر','سلالم'),
-('سلم 3 متر','سلالم'),('سلم 2 متر','سلالم'),('سلم 1.50 متر','سلالم'),
-('جاك 6 متر','جاكات'),('جاك 5 متر','جاكات'),('جاك 4 متر','جاكات'),
-('جاك 3 متر','جاكات'),('جاك 2.50 متر','جاكات'),('جاك 2 متر','جاكات'),
-('انكور 1.80 متر','انكورات'),('انكور 1.60 متر','انكورات'),
-('انكور 1.50 متر','انكورات'),('انكور 1 متر','انكورات'),
-('انكور 70 سم','انكورات'),('انكور 60 سم','انكورات'),
-('انكور 50 سم','انكورات'),('انكور 40 سم','انكورات'),
-('انكور 30 سم','انكورات'),('انكور 20 سم','انكورات'),
-('عجل سقالة','متفرقات'),('سيخ زرجينة 6 متر','زرجينة'),
-('زرجينة مائية','زرجينة'),('كونة زرجينة مائية','زرجينة'),
-('عصفورة زرجينة','زرجينة'),('بلتة زرجينة','زرجينة')
-on conflict (name) do nothing;`;
-
-let SB_URL = 'https://blmrtbtrrvhvmkyehzgt.supabase.co';
-let SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsbXJ0YnRycnZodm1reWVoemd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjUzNTksImV4cCI6MjExMjA0MTM1OX0.TUpHJWNmlkYoG6nZeGKuU0kjuE3eyEBioQ7wwAx0j6c';
-let supabase = null;
-let currentUser = null, currentProfile = null;
-let allMovements = [], allBalances = [], allSites = [], allItems = [];
-
-// ══════════════════════════════════════════
-// INIT
-// ══════════════════════════════════════════
-document.getElementById('sql-box').textContent = SQL_SCHEMA;
-
-window.addEventListener('DOMContentLoaded', () => {
-  localStorage.setItem('sb_url', SB_URL);
-  localStorage.setItem('sb_key', SB_KEY);
-  initSupabase();
-  checkSession();
-});
-
-function show(id) {
-  ['setup-screen','login-screen','app'].forEach(s => {
-    const el = document.getElementById(s);
-    if (el) el.style.display = s === id ? (s === 'app' ? 'block' : 'flex') : 'none';
-  });
+// ===== HTTP =====
+async function api(method, path, body) {
+  const h = { 'apikey': SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
+  if (TOKEN) h['Authorization'] = `Bearer ${TOKEN}`;
+  else h['Authorization'] = `Bearer ${SB_KEY}`;
+  const r = await fetch(SB_URL + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) { const e = await r.text(); throw new Error(e); }
+  const t = await r.text(); return t ? JSON.parse(t) : [];
 }
+async function GET(path) { return api('GET', path); }
+async function POST(path, body) { return api('POST', path, body); }
+async function DELETE(path) { return api('DELETE', path); }
 
-function toggleSQL() {
-  const b = document.getElementById('sql-box');
-  b.style.display = b.style.display === 'block' ? 'none' : 'block';
-}
-
-// ══════════════════════════════════════════
-// SUPABASE CLIENT (manual fetch-based)
-// ══════════════════════════════════════════
-function initSupabase() {
-  supabase = {
-    url: SB_URL.replace(/\/$/, ''),
-    key: SB_KEY,
-    headers() {
-      const h = { 'apikey': this.key, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
-      const tok = localStorage.getItem('sb_token');
-      if (tok) h['Authorization'] = 'Bearer ' + tok;
-      return h;
-    },
-    from(table) { return new QueryBuilder(this, table); },
-    async signIn(email, password) {
-      const r = await fetch(`${this.url}/auth/v1/token?grant_type=password`, {
-        method: 'POST', headers: { 'apikey': this.key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
-      });
-      return r.json();
-    },
-    async signOut() {
-      await fetch(`${this.url}/auth/v1/logout`, { method: 'POST', headers: this.headers() });
-      localStorage.removeItem('sb_token'); localStorage.removeItem('sb_user');
-    },
-    async getUser() {
-      const tok = localStorage.getItem('sb_token');
-      if (!tok) return null;
-      const r = await fetch(`${this.url}/auth/v1/user`, { headers: this.headers() });
-      if (!r.ok) return null;
-      return r.json();
-    },
-    async adminCreateUser(email, password, meta) {
-      const r = await fetch(`${this.url}/auth/v1/admin/users`, {
-        method: 'POST',
-        headers: { 'apikey': this.key, 'Authorization': 'Bearer ' + localStorage.getItem('sb_token'), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, user_metadata: meta, email_confirm: true })
-      });
-      return r.json();
-    }
-  };
-}
-
-class QueryBuilder {
-  constructor(sb, table) {
-    this.sb = sb; this.table = table;
-    this._select = '*'; this._filters = []; this._order = null; this._limit = null;
-    this._data = null; this._method = 'GET';
-  }
-  select(cols) { this._select = cols; return this; }
-  eq(col, val) { this._filters.push(`${col}=eq.${encodeURIComponent(val)}`); return this; }
-  neq(col, val) { this._filters.push(`${col}=neq.${encodeURIComponent(val)}`); return this; }
-  order(col, {ascending=true}={}) { this._order = `${col}.${ascending?'asc':'desc'}`; return this; }
-  limit(n) { this._limit = n; return this; }
-  insert(data) { this._method = 'POST'; this._data = data; return this; }
-  upsert(data) { this._method = 'POST'; this._data = data; this._upsert = true; return this; }
-  update(data) { this._method = 'PATCH'; this._data = data; return this; }
-  delete() { this._method = 'DELETE'; return this; }
-  async then(resolve, reject) {
-    try {
-      let url = `${this.sb.url}/rest/v1/${this.table}?select=${encodeURIComponent(this._select)}`;
-      this._filters.forEach(f => url += '&' + f);
-      if (this._order) url += `&order=${this._order}`;
-      if (this._limit) url += `&limit=${this._limit}`;
-      const headers = { ...this.sb.headers() };
-      if (this._upsert) headers['Prefer'] = 'resolution=merge-duplicates,return=representation';
-      const opts = { method: this._method, headers };
-      if (this._data) opts.body = JSON.stringify(this._data);
-      const r = await fetch(url, opts);
-      const json = await r.json().catch(() => ({}));
-      if (!r.ok) resolve({ data: null, error: json });
-      else resolve({ data: Array.isArray(json) ? json : [json], error: null });
-    } catch(e) { resolve({ data: null, error: e }); }
-  }
-}
-
-// ══════════════════════════════════════════
-// SETUP
-// ══════════════════════════════════════════
-async function saveSetup() {
-  const url = document.getElementById('sb-url').value.trim();
-  const key = document.getElementById('sb-key').value.trim();
-  if (!url || !key) { toast('أدخل URL و Key أولاً', 'error'); return; }
-  SB_URL = url; SB_KEY = key;
-  localStorage.setItem('sb_url', url); localStorage.setItem('sb_key', key);
-  initSupabase();
-  show('login-screen');
-  toast('تم حفظ الإعدادات ✓', 'success');
-}
-
-// ══════════════════════════════════════════
-// AUTH
-// ══════════════════════════════════════════
-async function checkSession() {
-  try {
-    const user = await supabase.getUser();
-    if (user && user.id) {
-      currentUser = user;
-      await loadProfile();
-      enterApp();
-    } else {
-      show('login-screen');
-    }
-  } catch { show('login-screen'); }
-}
-
+// ===== AUTH =====
 async function doLogin() {
-  const email = document.getElementById('login-email').value.trim();
-  const pass  = document.getElementById('login-password').value;
-  if (!email || !pass) { toast('أدخل البريد وكلمة المرور', 'error'); return; }
-  const btn = document.getElementById('login-btn');
-  btn.disabled = true; btn.textContent = 'جارٍ الدخول...';
-  const res = await supabase.signIn(email, pass);
-  btn.disabled = false; btn.textContent = 'دخول';
-  if (res.error) { toast('بيانات خاطئة أو مشكلة في الاتصال', 'error'); return; }
-  localStorage.setItem('sb_token', res.access_token);
-  currentUser = res.user;
-  await loadProfile();
-  enterApp();
+  const raw = document.getElementById('login-user').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const email = raw.includes('@') ? raw : raw + '@app.com';
+  try {
+    const r = await fetch(`${SB_URL}/auth/v1/token?grant_type=password`, {
+      method:'POST', headers:{'apikey':SB_KEY,'Content-Type':'application/json'},
+      body: JSON.stringify({email, password: pass})
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.msg || 'خطأ في تسجيل الدخول');
+    TOKEN = d.access_token; USER_ID = d.user.id;
+    localStorage.setItem('sb_token', TOKEN);
+    localStorage.setItem('sb_uid', USER_ID);
+    await initApp();
+  } catch(e) {
+    const el = document.getElementById('login-error');
+    el.textContent = e.message; el.style.display='block';
+  }
+}
+document.getElementById('login-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+function doLogout() {
+  TOKEN = null; USER_ID = null;
+  localStorage.removeItem('sb_token');
+  localStorage.removeItem('sb_uid');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
 }
 
-async function loadProfile() {
-  const { data } = await (supabase.from('user_profiles')).select('*').eq('id', currentUser.id);
-  currentProfile = data && data[0];
+async function checkSession() {
+  const t = localStorage.getItem('sb_token');
+  const u = localStorage.getItem('sb_uid');
+  if (t && u) { TOKEN = t; USER_ID = u; await initApp(); }
 }
 
-async function doLogout() {
-  await supabase.signOut();
-  currentUser = null; currentProfile = null;
-  show('login-screen');
+// ===== INIT =====
+async function initApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+
+  // جلب ملف المستخدم
+  try {
+    const profiles = await GET(`/rest/v1/user_profiles?select=*&id=eq.${USER_ID}`);
+    if (profiles && profiles[0]) {
+      USER_ROLE = profiles[0].role || 'admin';
+      USER_SITE_ID = profiles[0].site_id;
+    }
+  } catch(e) {}
+
+  document.getElementById('user-role').textContent = USER_ROLE === 'admin' ? 'أدمن' : 'مشرف';
+  document.getElementById('user-name').textContent = 'حسن القاضي';
+
+  // إخفاء قسم الإدارة للمشرف
+  if (USER_ROLE !== 'admin') {
+    document.getElementById('admin-nav-section').style.display = 'none';
+    document.getElementById('nav-sites').style.display = 'none';
+    document.getElementById('nav-items').style.display = 'none';
+    document.getElementById('nav-transfer').style.display = 'none';
+  }
+
+  // جلب الأساسيات
+  await Promise.all([loadSites(), loadItems(), loadContractors()]);
+  populateSelects();
+  setToday();
+  await loadDashboard();
 }
 
-function enterApp() {
-  show('app');
-  const name = currentProfile?.full_name || currentUser?.email?.split('@')[0] || 'مستخدم';
-  document.getElementById('user-badge').textContent = name;
-  // Hide admin tabs for non-admins
-  const isAdmin = !currentProfile || currentProfile.role === 'admin';
-  document.getElementById('tab-sites').style.display = isAdmin ? '' : 'none';
-  document.getElementById('tab-users').style.display = isAdmin ? '' : 'none';
-  loadAll();
-}
-
-// ══════════════════════════════════════════
-// DATA LOADING
-// ══════════════════════════════════════════
-async function loadAll() {
-  await Promise.all([loadSites(), loadItems(), loadDashboard(), loadMovements()]);
-  populateSiteDropdowns();
-}
-
+// ===== DATA LOADING =====
 async function loadSites() {
-  const { data } = await (supabase.from('sites')).select('*').order('name', {ascending:true});
-  allSites = data || [];
-  renderSites();
+  allSites = await GET('/rest/v1/sites?select=*&order=name') || [];
 }
-
 async function loadItems() {
-  const { data } = await (supabase.from('items')).select('*').order('category').order('name');
-  allItems = data || [];
+  allItems = await GET('/rest/v1/items?select=*&order=name') || [];
+  // تصفية "الإجمالي العام"
+  allItems = allItems.filter(i => i.name !== 'الإجمالي العام');
+}
+async function loadContractors() {
+  allContractors = await GET('/rest/v1/contractors?select=*,sites(name)&order=name') || [];
 }
 
-async function loadDashboard() {
-  const today = new Date().toISOString().split('T')[0];
-  const qb = supabase.from('movements');
-  let query = qb.select('*,sites(name),items(name)').order('created_at', {ascending:false}).limit(20);
-  const { data: recent } = await query;
-  const { data: todayMov } = await (supabase.from('movements')).select('id').eq('movement_date', today);
-  const { data: allMov } = await (supabase.from('movements')).select('id');
-  document.getElementById('d-sites').textContent = allSites.length || '-';
-  document.getElementById('d-items').textContent = allItems.length || '-';
-  document.getElementById('d-today').textContent = todayMov?.length || 0;
-  document.getElementById('d-total').textContent = allMov?.length || 0;
-  renderRecent(recent || []);
-}
-
-async function loadMovements() {
-  let qb = (supabase.from('movements')).select('*,sites(name),items(name)').order('movement_date',{ascending:false}).order('created_at',{ascending:false});
-  const siteFilter = document.getElementById('mov-site-filter')?.value;
-  if (siteFilter) qb = qb.eq('site_id', siteFilter);
-  else if (currentProfile?.role === 'site_manager' && currentProfile?.site_id) {
-    qb = qb.eq('site_id', currentProfile.site_id);
-  }
-  const { data } = await qb;
-  allMovements = data || [];
-  filterMovements();
-}
-
-async function loadBalances() {
-  const siteId = document.getElementById('bal-site-filter').value;
-  if (!siteId) { document.getElementById('bal-tbody').innerHTML = '<tr><td colspan="7" class="empty">اختر موقعاً أعلاه</td></tr>'; return; }
-  const { data } = await (supabase.from('movements')).select('*,items(name)').eq('site_id', siteId);
-  // aggregate by item
-  const map = {};
-  (data || []).forEach(m => {
-    const key = m.item_id;
-    if (!map[key]) map[key] = { name: m.items?.name || '-', in:0, out:0, ret:0, adj:0 };
-    if (m.movement_type === 'وارد')  map[key].in  += m.quantity;
-    if (m.movement_type === 'صادر')  map[key].out += m.quantity;
-    if (m.movement_type === 'مرتجع') map[key].ret += m.quantity;
-    if (m.movement_type === 'تسوية') map[key].adj += m.quantity;
-  });
-  allBalances = Object.values(map).sort((a,b) => a.name.localeCompare(b.name, 'ar'));
-  filterBalances();
-}
-
-// ══════════════════════════════════════════
-// RENDER
-// ══════════════════════════════════════════
-function renderRecent(data) {
-  const tbody = document.getElementById('recent-tbody');
-  if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">لا توجد حركات بعد</td></tr>'; return; }
-  tbody.innerHTML = data.slice(0,10).map(m => `
-    <tr>
-      <td>${m.movement_date || '-'}</td>
-      <td>${m.sites?.name || '-'}</td>
-      <td>${m.items?.name || '-'}</td>
-      <td><span class="badge ${typeBadge(m.movement_type)}">${m.movement_type}</span></td>
-      <td class="num">${m.quantity}</td>
-      <td>${m.contractor || m.note || '-'}</td>
-    </tr>`).join('');
-}
-
-function typeBadge(t) {
-  if (t==='وارد') return 'badge-in';
-  if (t==='صادر') return 'badge-out';
-  if (t==='مرتجع') return 'badge-ret';
-  return 'badge-adj';
-}
-
-function filterMovements() {
-  const q = (document.getElementById('mov-search')?.value || '').toLowerCase();
-  const t = document.getElementById('mov-type-filter')?.value;
-  const tbody = document.getElementById('mov-tbody');
-  let rows = allMovements.filter(m => {
-    const matchQ = !q || (m.items?.name||'').toLowerCase().includes(q) || (m.contractor||'').toLowerCase().includes(q);
-    const matchT = !t || m.movement_type === t;
-    return matchQ && matchT;
-  });
-  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty">لا توجد نتائج</td></tr>'; return; }
-  tbody.innerHTML = rows.map(m => `
-    <tr>
-      <td>${m.movement_date||'-'}</td>
-      <td>${m.sites?.name||'-'}</td>
-      <td>${m.items?.name||'-'}</td>
-      <td><span class="badge ${typeBadge(m.movement_type)}">${m.movement_type}</span></td>
-      <td class="num">${m.quantity}</td>
-      <td>${m.contractor||m.note||'-'}</td>
-      <td><button class="btn-danger" onclick="deleteMovement('${m.id}')">حذف</button></td>
-    </tr>`).join('');
-}
-
-function filterBalances() {
-  const q = (document.getElementById('bal-search')?.value || '').toLowerCase();
-  const rows = allBalances.filter(b => !q || b.name.toLowerCase().includes(q));
-  const tbody = document.getElementById('bal-tbody');
-  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty">لا توجد بيانات</td></tr>'; return; }
-  tbody.innerHTML = rows.map((b,i) => {
-    const bal = b.in - b.out + b.ret + b.adj;
-    return `<tr>
-      <td>${i+1}</td><td>${b.name}</td>
-      <td class="num pos">${b.in||0}</td>
-      <td class="num neg">${b.out||0}</td>
-      <td class="num">${b.ret||0}</td>
-      <td>${b.adj||0}</td>
-      <td class="num ${bal>0?'pos':bal<0?'neg':''}">${bal}</td>
-    </tr>`;
-  }).join('');
-}
-
-function renderSites() {
-  const grid = document.getElementById('sites-grid');
-  if (!allSites.length) {
-    grid.innerHTML = '<div class="empty"><div class="empty-icon">🏗️</div><div class="empty-text">لا توجد مواقع</div><div class="empty-sub">اضغط "موقع جديد" للبدء</div></div>';
-    return;
-  }
-  grid.innerHTML = allSites.map(s => `
-    <div class="site-card">
-      <div class="site-name">🏗️ ${s.name}</div>
-      <div class="site-stat"><span>${s.description||'—'}</span></div>
-      <div style="margin-top:12px;display:flex;gap:8px;">
-        <button class="btn-danger" onclick="deleteSite('${s.id}','${s.name.replace(/'/g,"\\'")}')">حذف الموقع</button>
-      </div>
-    </div>`).join('');
-}
-
-function populateSiteDropdowns() {
-  const selects = ['m-site','mov-site-filter','bal-site-filter','u-site'];
-  selects.forEach(id => {
+function populateSelects() {
+  const siteSelects = ['mv-site','tr-from','tr-to','con-site','inv-site','filter-site'];
+  siteSelects.forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    const isFilter = id.includes('filter');
-    const opts = isFilter ? '<option value="">كل المواقع</option>' : '<option value="">اختر موقعاً</option>';
-    el.innerHTML = opts + allSites.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-    // Restrict site manager to their site
-    if (!isFilter && currentProfile?.role === 'site_manager' && currentProfile?.site_id) {
-      el.value = currentProfile.site_id;
-      el.disabled = true;
-    }
+    const val = el.value;
+    const first = el.options[0] ? el.options[0].outerHTML : '';
+    el.innerHTML = first;
+    allSites.forEach(s => {
+      const o = document.createElement('option');
+      o.value = s.id; o.textContent = s.name; el.appendChild(o);
+    });
+    el.value = val;
   });
-  // Items dropdown
-  const mItem = document.getElementById('m-item');
-  if (mItem) {
-    const groups = {};
-    allItems.forEach(i => { (groups[i.category||'أخرى'] = groups[i.category||'أخرى']||[]).push(i); });
-    mItem.innerHTML = Object.entries(groups).map(([cat,items]) =>
-      `<optgroup label="${cat}">${items.map(i=>`<option value="${i.id}">${i.name}</option>`).join('')}</optgroup>`
-    ).join('');
+
+  const itemSelects = ['mv-item','tr-item','filter-item'];
+  itemSelects.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const val = el.value;
+    const first = el.options[0] ? el.options[0].outerHTML : '';
+    el.innerHTML = first;
+    allItems.forEach(i => {
+      const o = document.createElement('option');
+      o.value = i.id; o.textContent = i.name; el.appendChild(o);
+    });
+    el.value = val;
+  });
+}
+
+function setToday() {
+  const today = new Date().toISOString().split('T')[0];
+  ['mv-date','tr-date'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el.value) el.value = today;
+  });
+}
+
+// ===== DASHBOARD =====
+async function loadDashboard() {
+  try {
+    const [movements, sites, items] = await Promise.all([
+      GET('/rest/v1/movements?select=*,sites(name),items(name),contractors(name)&order=created_at.desc&limit=50'),
+      GET('/rest/v1/sites?select=id'),
+      GET('/rest/v1/items?select=id')
+    ]);
+
+    document.getElementById('stat-sites').textContent = sites.length;
+    document.getElementById('stat-items').textContent = items.length;
+
+    const ins = movements.filter(m => m.movement_type === 'وارد').reduce((a,m) => a + (m.quantity||0), 0);
+    const outs = movements.filter(m => m.movement_type === 'صادر').reduce((a,m) => a + (m.quantity||0), 0);
+    document.getElementById('stat-in').textContent = ins.toLocaleString('ar');
+    document.getElementById('stat-out').textContent = outs.toLocaleString('ar');
+
+    renderMovementsTable(movements.slice(0,10), 'dash-movements-wrap');
+  } catch(e) { console.error(e); }
+}
+
+// ===== MOVEMENTS =====
+async function loadMovements() {
+  document.getElementById('movements-wrap').innerHTML = '<div class="loading"><div class="spinner"></div>جاري التحميل...</div>';
+  try {
+    let path = '/rest/v1/movements?select=*,sites(name),items(name),contractors(name)&order=movement_date.desc,created_at.desc&limit=200';
+    const site = document.getElementById('filter-site').value;
+    const type = document.getElementById('filter-type').value;
+    const item = document.getElementById('filter-item').value;
+    const from = document.getElementById('filter-from').value;
+    const to   = document.getElementById('filter-to').value;
+    if (site) path += `&site_id=eq.${site}`;
+    if (type) path += `&movement_type=eq.${encodeURIComponent(type)}`;
+    if (item) path += `&item_id=eq.${item}`;
+    if (from) path += `&movement_date=gte.${from}`;
+    if (to)   path += `&movement_date=lte.${to}`;
+    if (USER_ROLE !== 'admin' && USER_SITE_ID) path += `&site_id=eq.${USER_SITE_ID}`;
+
+    const rows = await GET(path);
+    renderMovementsTable(rows, 'movements-wrap');
+  } catch(e) {
+    document.getElementById('movements-wrap').innerHTML = `<div class="empty-state"><p>خطأ: ${e.message}</p></div>`;
   }
 }
 
-// ══════════════════════════════════════════
-// MODALS
-// ══════════════════════════════════════════
-function openMovModal() {
-  document.getElementById('m-date').value = new Date().toISOString().split('T')[0];
-  openModal('mov-modal');
-}
-function openSiteModal() { openModal('site-modal'); }
-function openUserModal() {
-  toggleUserSite();
-  openModal('user-modal');
-}
-function toggleUserSite() {
-  const role = document.getElementById('u-role').value;
-  document.getElementById('u-site-group').style.display = role === 'site_manager' ? '' : 'none';
-}
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-// ══════════════════════════════════════════
-// SAVE ACTIONS
-// ══════════════════════════════════════════
-async function saveMovement() {
-  const siteId = document.getElementById('m-site').value;
-  const itemId = document.getElementById('m-item').value;
-  const type   = document.getElementById('m-type').value;
-  const qty    = parseInt(document.getElementById('m-qty').value);
-  const date   = document.getElementById('m-date').value;
-  const note   = document.getElementById('m-note').value.trim();
-  if (!siteId || !itemId || !qty || !date) { toast('أكمل البيانات المطلوبة', 'error'); return; }
-  const { error } = await (supabase.from('movements')).insert({
-    site_id: siteId, item_id: itemId, movement_type: type,
-    quantity: qty, movement_date: date, contractor: note,
-    created_by: currentUser.id
+function renderMovementsTable(rows, containerId) {
+  const wrap = document.getElementById(containerId);
+  if (!rows || rows.length === 0) {
+    wrap.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>لا توجد حركات</p></div>';
+    return;
+  }
+  let html = `<table><thead><tr>
+    <th>التاريخ</th><th>الموقع</th><th>الصنف</th><th>النوع</th><th>الكمية</th><th>المقاول</th><th>ملاحظات</th>
+  </tr></thead><tbody>`;
+  rows.forEach(r => {
+    const date = r.movement_date || r.created_at?.split('T')[0] || '—';
+    const site = r.sites?.name || '—';
+    const item = r.items?.name || '—';
+    const type = r.movement_type || '—';
+    const con  = r.contractors?.name || '';
+    html += `<tr>
+      <td>${date}</td>
+      <td>${site}</td>
+      <td>${item}</td>
+      <td><span class="badge ${type}">${type}</span></td>
+      <td><strong>${(r.quantity||0).toLocaleString('ar')}</strong></td>
+      <td>${con}</td>
+      <td style="color:var(--text2);font-size:12px">${r.note||''}</td>
+    </tr>`;
   });
-  if (error) { toast('خطأ في الحفظ: ' + (error.message||JSON.stringify(error)), 'error'); return; }
-  toast('تمت إضافة الحركة ✓', 'success');
-  closeModal('mov-modal');
-  document.getElementById('m-qty').value = '';
-  document.getElementById('m-note').value = '';
-  loadMovements(); loadDashboard();
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
 }
 
-async function saveSite() {
-  const name = document.getElementById('s-name').value.trim();
-  const desc = document.getElementById('s-desc').value.trim();
-  if (!name) { toast('أدخل اسم الموقع', 'error'); return; }
-  const { error } = await (supabase.from('sites')).insert({ name, description: desc });
-  if (error) { toast('خطأ: ' + (error.message||JSON.stringify(error)), 'error'); return; }
-  toast('تمت إضافة الموقع ✓', 'success');
-  closeModal('site-modal');
-  document.getElementById('s-name').value = '';
-  document.getElementById('s-desc').value = '';
-  await loadSites(); populateSiteDropdowns();
-}
-
-async function deleteSite(id, name) {
-  if (!confirm(`هل تريد حذف موقع "${name}" وكل حركاته نهائياً؟`)) return;
-  const { error } = await (supabase.from('sites')).delete().eq('id', id);
-  if (error) { toast('خطأ في الحذف', 'error'); return; }
-  toast('تم حذف الموقع ✓', 'success');
-  await loadSites(); populateSiteDropdowns();
-}
-
-async function deleteMovement(id) {
-  if (!confirm('حذف هذه الحركة نهائياً؟')) return;
-  const { error } = await (supabase.from('movements')).delete().eq('id', id);
-  if (error) { toast('خطأ في الحذف', 'error'); return; }
-  toast('تم الحذف ✓', 'success');
+function clearFilters() {
+  ['filter-site','filter-type','filter-item'].forEach(id => document.getElementById(id).value = '');
+  ['filter-from','filter-to'].forEach(id => document.getElementById(id).value = '');
   loadMovements();
 }
 
-async function saveUser() {
-  const name  = document.getElementById('u-name').value.trim();
-  const email = document.getElementById('u-email').value.trim();
-  const pass  = document.getElementById('u-password').value;
-  const role  = document.getElementById('u-role').value;
-  const siteId= document.getElementById('u-site').value;
-  if (!name || !email || !pass) { toast('أكمل البيانات', 'error'); return; }
-  // Create via admin API
-  const res = await supabase.adminCreateUser(email, pass, { full_name: name });
-  if (res.error) { toast('خطأ: ' + (res.error.message||JSON.stringify(res.error)), 'error'); return; }
-  // Insert profile
-  const uid = res.id;
-  (supabase.from('user_profiles')).insert({ id: uid, full_name: name, role, site_id: siteId||null });
-  toast('تم إنشاء المستخدم ✓', 'success');
-  closeModal('user-modal');
-  loadUsers();
+// ===== ADD MOVEMENT =====
+function onMoveTypeChange() {
+  const type = document.getElementById('mv-type').value;
+  const group = document.getElementById('mv-contractor-group');
+  group.style.display = (type === 'وارد' || type === 'صادر' || type === 'مرتجع') ? 'flex' : 'none';
 }
 
-async function loadUsers() {
-  const { data } = await (supabase.from('user_profiles')).select('*,sites(name)');
-  const grid = document.getElementById('users-grid');
-  if (!data || !data.length) { grid.innerHTML = '<div class="empty"><div class="empty-icon">👥</div><div class="empty-text">لا يوجد مستخدمون</div></div>'; return; }
-  grid.innerHTML = data.map(u => `
-    <div class="user-card">
-      <div class="user-name">${u.full_name||'—'}</div>
-      <span class="user-role-badge ${u.role==='admin'?'role-admin':'role-site'}">${u.role==='admin'?'مدير عام':'مشرف موقع'}</span>
-      ${u.sites?.name ? `<div style="font-size:12px;color:var(--muted);margin-top:6px;">📍 ${u.sites.name}</div>` : ''}
-    </div>`).join('');
-}
-
-function exportBalances() {
-  if (!allBalances.length) { toast('لا توجد بيانات للتصدير', 'error'); return; }
-  const site = document.getElementById('bal-site-filter');
-  const siteName = site.options[site.selectedIndex]?.text || 'الموقع';
-  let csv = `الصنف,الوارد,الصادر,المرتجع,التسوية,الرصيد\n`;
-  allBalances.forEach(b => {
-    const bal = b.in - b.out + b.ret + b.adj;
-    csv += `"${b.name}",${b.in},${b.out},${b.ret},${b.adj},${bal}\n`;
+async function loadContractorsForSite() {
+  const siteId = document.getElementById('mv-site').value;
+  const sel = document.getElementById('mv-contractor');
+  sel.innerHTML = '<option value="">بدون مقاول</option>';
+  if (!siteId) return;
+  const cons = allContractors.filter(c => c.site_id === siteId);
+  cons.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c.id; o.textContent = c.name; sel.appendChild(o);
   });
-  const blob = new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `أرصدة_${siteName}_${new Date().toLocaleDateString('ar-EG')}.csv`;
-  a.click();
-  toast('تم التصدير ✓', 'success');
 }
 
-// ══════════════════════════════════════════
-// NAV
-// ══════════════════════════════════════════
+async function saveMovement() {
+  const siteId = document.getElementById('mv-site').value;
+  const itemId = document.getElementById('mv-item').value;
+  const type   = document.getElementById('mv-type').value;
+  const qty    = parseInt(document.getElementById('mv-qty').value);
+  const date   = document.getElementById('mv-date').value;
+  const note   = document.getElementById('mv-note').value.trim();
+  const conId  = document.getElementById('mv-contractor').value;
+
+  if (!siteId || !itemId || !type || !qty || !date) {
+    toast('يرجى ملء جميع الحقول المطلوبة', 'error'); return;
+  }
+
+  try {
+    await POST('/rest/v1/movements', [{
+      site_id: siteId,
+      item_id: itemId,
+      movement_type: type,
+      quantity: qty,
+      movement_date: date,
+      note: note || null,
+      contractor_id: conId || null,
+      created_by: USER_ID,
+      direction: 'خارجي'
+    }]);
+    toast('تم حفظ الحركة بنجاح ✅', 'success');
+    resetMovementForm();
+    loadDashboard();
+  } catch(e) {
+    toast('خطأ: ' + e.message, 'error');
+  }
+}
+
+function resetMovementForm() {
+  ['mv-site','mv-item','mv-type','mv-contractor'].forEach(id => document.getElementById(id).value = '');
+  ['mv-qty','mv-note'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('mv-contractor-group').style.display = 'none';
+  setToday();
+}
+
+// ===== TRANSFER =====
+async function saveTransfer() {
+  const itemId  = document.getElementById('tr-item').value;
+  const fromId  = document.getElementById('tr-from').value;
+  const toId    = document.getElementById('tr-to').value;
+  const qty     = parseInt(document.getElementById('tr-qty').value);
+  const date    = document.getElementById('tr-date').value;
+  const note    = document.getElementById('tr-note').value.trim();
+
+  if (!itemId || !fromId || !toId || !qty || !date) {
+    toast('يرجى ملء جميع الحقول', 'error'); return;
+  }
+  if (fromId === toId) { toast('الموقعان متطابقان!', 'error'); return; }
+
+  try {
+    // صادر من المصدر
+    await POST('/rest/v1/movements', [{
+      site_id: fromId, item_id: itemId, movement_type: 'صادر',
+      quantity: qty, movement_date: date,
+      note: `تحويل إلى ${allSites.find(s=>s.id===toId)?.name||''} — ${note}`,
+      created_by: USER_ID, direction: 'تحويل',
+      from_site_id: fromId, to_site_id: toId
+    }]);
+    // وارد إلى الوجهة
+    await POST('/rest/v1/movements', [{
+      site_id: toId, item_id: itemId, movement_type: 'وارد',
+      quantity: qty, movement_date: date,
+      note: `تحويل من ${allSites.find(s=>s.id===fromId)?.name||''} — ${note}`,
+      created_by: USER_ID, direction: 'تحويل',
+      from_site_id: fromId, to_site_id: toId
+    }]);
+    toast('تم التحويل بنجاح ✅', 'success');
+    ['tr-item','tr-from','tr-to'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('tr-qty').value = '';
+    document.getElementById('tr-note').value = '';
+    loadTransfers();
+    loadDashboard();
+  } catch(e) {
+    toast('خطأ: ' + e.message, 'error');
+  }
+}
+
+async function loadTransfers() {
+  document.getElementById('transfers-wrap').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  try {
+    const rows = await GET('/rest/v1/movements?select=*,sites(name),items(name)&direction=eq.تحويل&order=movement_date.desc&limit=100');
+    if (!rows || rows.length === 0) {
+      document.getElementById('transfers-wrap').innerHTML = '<div class="empty-state"><div class="icon">↔️</div><p>لا توجد تحويلات</p></div>';
+      return;
+    }
+    // دمج كل تحويل (صادر + وارد) في صف واحد
+    const pairs = {};
+    rows.forEach(r => {
+      const key = `${r.movement_date}_${r.item_id}_${r.from_site_id}_${r.to_site_id}`;
+      if (!pairs[key]) pairs[key] = { date: r.movement_date, item: r.items?.name, qty: r.quantity, note: r.note };
+      if (r.movement_type === 'صادر') pairs[key].from = r.sites?.name;
+      if (r.movement_type === 'وارد') pairs[key].to = r.sites?.name;
+    });
+    let html = `<table><thead><tr><th>التاريخ</th><th>الصنف</th><th>من</th><th>إلى</th><th>الكمية</th><th>ملاحظات</th></tr></thead><tbody>`;
+    Object.values(pairs).forEach(p => {
+      html += `<tr><td>${p.date||'—'}</td><td>${p.item||'—'}</td><td>${p.from||'—'}</td><td>${p.to||'—'}</td><td><strong>${(p.qty||0).toLocaleString('ar')}</strong></td><td style="color:var(--text2);font-size:12px">${p.note||''}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById('transfers-wrap').innerHTML = html;
+  } catch(e) {}
+}
+
+// ===== INVENTORY =====
+let inventoryData = [];
+async function loadInventory() {
+  document.getElementById('inventory-wrap').innerHTML = '<div class="loading"><div class="spinner"></div>جاري التحميل...</div>';
+  try {
+    let path = '/rest/v1/movements?select=site_id,item_id,movement_type,quantity,sites(name),items(name)';
+    const siteId = document.getElementById('inv-site').value;
+    if (siteId) path += `&site_id=eq.${siteId}`;
+
+    const rows = await GET(path) || [];
+
+    // حساب الأرصدة
+    const bal = {};
+    rows.forEach(r => {
+      const key = `${r.site_id}|${r.item_id}`;
+      if (!bal[key]) bal[key] = { site: r.sites?.name, item: r.items?.name, qty: 0 };
+      if (r.movement_type === 'وارد' || r.movement_type === 'تسوية') bal[key].qty += (r.quantity||0);
+      else if (r.movement_type === 'صادر') bal[key].qty -= (r.quantity||0);
+      else if (r.movement_type === 'مرتجع') bal[key].qty += (r.quantity||0);
+    });
+
+    inventoryData = Object.values(bal).filter(b => b.qty !== 0).sort((a,b) => b.qty - a.qty);
+    renderInventoryTable(inventoryData);
+  } catch(e) {
+    document.getElementById('inventory-wrap').innerHTML = `<div class="empty-state"><p>خطأ: ${e.message}</p></div>`;
+  }
+}
+
+function renderInventoryTable(data) {
+  if (!data || data.length === 0) {
+    document.getElementById('inventory-wrap').innerHTML = '<div class="empty-state"><div class="icon">📦</div><p>لا توجد بيانات</p></div>';
+    return;
+  }
+  let html = `<table><thead><tr><th>الموقع</th><th>الصنف</th><th>الرصيد</th></tr></thead><tbody>`;
+  data.forEach(r => {
+    const color = r.qty > 0 ? 'var(--green)' : 'var(--red)';
+    html += `<tr><td>${r.site||'—'}</td><td>${r.item||'—'}</td><td style="color:${color};font-weight:700">${r.qty.toLocaleString('ar')}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('inventory-wrap').innerHTML = html;
+}
+
+function filterInventoryTable() {
+  const q = document.getElementById('inv-search').value.trim().toLowerCase();
+  if (!q) { renderInventoryTable(inventoryData); return; }
+  renderInventoryTable(inventoryData.filter(r => r.item?.toLowerCase().includes(q) || r.site?.toLowerCase().includes(q)));
+}
+
+// ===== CONTRACTORS =====
+async function loadContractorsList() {
+  document.getElementById('contractors-wrap').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  await loadContractors();
+  if (!allContractors.length) {
+    document.getElementById('contractors-wrap').innerHTML = '<div class="empty-state"><div class="icon">👷</div><p>لا يوجد مقاولون</p></div>';
+    return;
+  }
+  let html = `<table><thead><tr><th>اسم المقاول</th><th>الموقع</th><th></th></tr></thead><tbody>`;
+  allContractors.forEach(c => {
+    html += `<tr><td>${c.name}</td><td>${c.sites?.name||'—'}</td><td><button class="btn btn-danger btn-sm" onclick="deleteContractor('${c.id}')">حذف</button></td></tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('contractors-wrap').innerHTML = html;
+}
+
+async function saveContractor() {
+  const name = document.getElementById('con-name').value.trim();
+  const siteId = document.getElementById('con-site').value;
+  if (!name || !siteId) { toast('أدخل الاسم والموقع', 'error'); return; }
+  try {
+    await POST('/rest/v1/contractors', [{ name, site_id: siteId }]);
+    toast('تم إضافة المقاول ✅', 'success');
+    document.getElementById('con-name').value = '';
+    document.getElementById('con-site').value = '';
+    await loadContractorsList();
+    await loadContractors();
+  } catch(e) { toast('خطأ: ' + e.message, 'error'); }
+}
+
+async function deleteContractor(id) {
+  if (!confirm('حذف هذا المقاول؟')) return;
+  try {
+    await DELETE(`/rest/v1/contractors?id=eq.${id}`);
+    toast('تم الحذف', 'success');
+    await loadContractorsList();
+    await loadContractors();
+  } catch(e) { toast('خطأ: ' + e.message, 'error'); }
+}
+
+// ===== SITES =====
+async function loadSitesList() {
+  document.getElementById('sites-wrap').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  await loadSites();
+  if (!allSites.length) {
+    document.getElementById('sites-wrap').innerHTML = '<div class="empty-state"><div class="icon">📍</div><p>لا توجد مواقع</p></div>';
+    return;
+  }
+  let html = `<table><thead><tr><th>اسم الموقع</th></tr></thead><tbody>`;
+  allSites.forEach(s => { html += `<tr><td>${s.name}</td></tr>`; });
+  html += '</tbody></table>';
+  document.getElementById('sites-wrap').innerHTML = html;
+}
+
+async function saveSite() {
+  const name = document.getElementById('site-name').value.trim();
+  if (!name) { toast('أدخل اسم الموقع', 'error'); return; }
+  try {
+    await POST('/rest/v1/sites', [{ name }]);
+    toast('تم إضافة الموقع ✅', 'success');
+    document.getElementById('site-name').value = '';
+    await loadSitesList();
+    await loadSites();
+    populateSelects();
+  } catch(e) { toast('خطأ: ' + e.message, 'error'); }
+}
+
+// ===== ITEMS =====
+async function loadItemsList() {
+  document.getElementById('items-wrap').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  await loadItems();
+  if (!allItems.length) {
+    document.getElementById('items-wrap').innerHTML = '<div class="empty-state"><div class="icon">🔩</div><p>لا توجد أصناف</p></div>';
+    return;
+  }
+  let html = `<table><thead><tr><th>اسم الصنف</th></tr></thead><tbody>`;
+  allItems.forEach(i => { html += `<tr><td>${i.name}</td></tr>`; });
+  html += '</tbody></table>';
+  document.getElementById('items-wrap').innerHTML = html;
+}
+
+async function saveItem() {
+  const name = document.getElementById('item-name').value.trim();
+  if (!name) { toast('أدخل اسم الصنف', 'error'); return; }
+  try {
+    await POST('/rest/v1/items', [{ name }]);
+    toast('تم إضافة الصنف ✅', 'success');
+    document.getElementById('item-name').value = '';
+    await loadItemsList();
+    await loadItems();
+    populateSelects();
+  } catch(e) { toast('خطأ: ' + e.message, 'error'); }
+}
+
+// ===== NAVIGATION =====
 function showPage(name) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('page-' + name)?.classList.add('active');
-  document.querySelector(`[data-page="${name}"]`)?.classList.add('active');
-  if (name === 'users') loadUsers();
-  if (name === 'balances') loadBalances();
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${name}`)?.classList.add('active');
+  document.getElementById(`nav-${name}`)?.classList.add('active');
+
+  // تحميل البيانات عند فتح الصفحة
   if (name === 'movements') loadMovements();
+  else if (name === 'inventory') loadInventory();
+  else if (name === 'contractors') loadContractorsList();
+  else if (name === 'sites') loadSitesList();
+  else if (name === 'items') loadItemsList();
+  else if (name === 'transfer') loadTransfers();
 }
 
-// ══════════════════════════════════════════
-// TOAST
-// ══════════════════════════════════════════
-let toastTimer;
-function toast(msg, type='') {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.className = type;
-  el.style.display = 'block';
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.style.display = 'none', 3000);
+// ===== TOAST =====
+function toast(msg, type='success') {
+  const c = document.getElementById('toast');
+  const el = document.createElement('div');
+  el.className = `toast-item ${type}`;
+  el.textContent = (type==='success'?'✅ ':'❌ ') + msg;
+  c.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
 }
 
-// Pre-fill setup if stored
-window.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('sb-url').value = localStorage.getItem('sb_url') || '';
-  document.getElementById('sb-key').value = localStorage.getItem('sb_key') || '';
-});
+// ===== START =====
+checkSession();
 </script>
 </body>
 </html>
