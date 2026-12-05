@@ -637,7 +637,7 @@ function initSupabase() {
       if (tok) h['Authorization'] = 'Bearer ' + tok;
       return h;
     },
-    async from(table) { return new QueryBuilder(this, table); },
+    from(table) { return new QueryBuilder(this, table); },
     async signIn(email, password) {
       const r = await fetch(`${this.url}/auth/v1/token?grant_type=password`, {
         method: 'POST', headers: { 'apikey': this.key, 'Content-Type': 'application/json' },
@@ -746,7 +746,7 @@ async function doLogin() {
 }
 
 async function loadProfile() {
-  const { data } = await (await supabase.from('user_profiles')).select('*').eq('id', currentUser.id);
+  const { data } = await (supabase.from('user_profiles')).select('*').eq('id', currentUser.id);
   currentProfile = data && data[0];
 }
 
@@ -776,23 +776,23 @@ async function loadAll() {
 }
 
 async function loadSites() {
-  const { data } = await (await supabase.from('sites')).select('*').order('name', {ascending:true});
+  const { data } = await (supabase.from('sites')).select('*').order('name', {ascending:true});
   allSites = data || [];
   renderSites();
 }
 
 async function loadItems() {
-  const { data } = await (await supabase.from('items')).select('*').order('category').order('name');
+  const { data } = await (supabase.from('items')).select('*').order('category').order('name');
   allItems = data || [];
 }
 
 async function loadDashboard() {
   const today = new Date().toISOString().split('T')[0];
-  const qb = await supabase.from('movements');
+  const qb = supabase.from('movements');
   let query = qb.select('*,sites(name),items(name)').order('created_at', {ascending:false}).limit(20);
   const { data: recent } = await query;
-  const { data: todayMov } = await (await supabase.from('movements')).select('id').eq('movement_date', today);
-  const { data: allMov } = await (await supabase.from('movements')).select('id');
+  const { data: todayMov } = await (supabase.from('movements')).select('id').eq('movement_date', today);
+  const { data: allMov } = await (supabase.from('movements')).select('id');
   document.getElementById('d-sites').textContent = allSites.length || '-';
   document.getElementById('d-items').textContent = allItems.length || '-';
   document.getElementById('d-today').textContent = todayMov?.length || 0;
@@ -801,7 +801,7 @@ async function loadDashboard() {
 }
 
 async function loadMovements() {
-  let qb = (await supabase.from('movements')).select('*,sites(name),items(name)').order('movement_date',{ascending:false}).order('created_at',{ascending:false});
+  let qb = (supabase.from('movements')).select('*,sites(name),items(name)').order('movement_date',{ascending:false}).order('created_at',{ascending:false});
   const siteFilter = document.getElementById('mov-site-filter')?.value;
   if (siteFilter) qb = qb.eq('site_id', siteFilter);
   else if (currentProfile?.role === 'site_manager' && currentProfile?.site_id) {
@@ -815,7 +815,7 @@ async function loadMovements() {
 async function loadBalances() {
   const siteId = document.getElementById('bal-site-filter').value;
   if (!siteId) { document.getElementById('bal-tbody').innerHTML = '<tr><td colspan="7" class="empty">اختر موقعاً أعلاه</td></tr>'; return; }
-  const { data } = await (await supabase.from('movements')).select('*,items(name)').eq('site_id', siteId);
+  const { data } = await (supabase.from('movements')).select('*,items(name)').eq('site_id', siteId);
   // aggregate by item
   const map = {};
   (data || []).forEach(m => {
@@ -965,7 +965,7 @@ async function saveMovement() {
   const date   = document.getElementById('m-date').value;
   const note   = document.getElementById('m-note').value.trim();
   if (!siteId || !itemId || !qty || !date) { toast('أكمل البيانات المطلوبة', 'error'); return; }
-  const { error } = await (await supabase.from('movements')).insert({
+  const { error } = await (supabase.from('movements')).insert({
     site_id: siteId, item_id: itemId, movement_type: type,
     quantity: qty, movement_date: date, contractor: note,
     created_by: currentUser.id
@@ -982,7 +982,7 @@ async function saveSite() {
   const name = document.getElementById('s-name').value.trim();
   const desc = document.getElementById('s-desc').value.trim();
   if (!name) { toast('أدخل اسم الموقع', 'error'); return; }
-  const { error } = await (await supabase.from('sites')).insert({ name, description: desc });
+  const { error } = await (supabase.from('sites')).insert({ name, description: desc });
   if (error) { toast('خطأ: ' + (error.message||JSON.stringify(error)), 'error'); return; }
   toast('تمت إضافة الموقع ✓', 'success');
   closeModal('site-modal');
@@ -993,7 +993,7 @@ async function saveSite() {
 
 async function deleteSite(id, name) {
   if (!confirm(`هل تريد حذف موقع "${name}" وكل حركاته نهائياً؟`)) return;
-  const { error } = await (await supabase.from('sites')).delete().eq('id', id);
+  const { error } = await (supabase.from('sites')).delete().eq('id', id);
   if (error) { toast('خطأ في الحذف', 'error'); return; }
   toast('تم حذف الموقع ✓', 'success');
   await loadSites(); populateSiteDropdowns();
@@ -1001,7 +1001,7 @@ async function deleteSite(id, name) {
 
 async function deleteMovement(id) {
   if (!confirm('حذف هذه الحركة نهائياً؟')) return;
-  const { error } = await (await supabase.from('movements')).delete().eq('id', id);
+  const { error } = await (supabase.from('movements')).delete().eq('id', id);
   if (error) { toast('خطأ في الحذف', 'error'); return; }
   toast('تم الحذف ✓', 'success');
   loadMovements();
@@ -1019,14 +1019,14 @@ async function saveUser() {
   if (res.error) { toast('خطأ: ' + (res.error.message||JSON.stringify(res.error)), 'error'); return; }
   // Insert profile
   const uid = res.id;
-  await (await supabase.from('user_profiles')).insert({ id: uid, full_name: name, role, site_id: siteId||null });
+  (supabase.from('user_profiles')).insert({ id: uid, full_name: name, role, site_id: siteId||null });
   toast('تم إنشاء المستخدم ✓', 'success');
   closeModal('user-modal');
   loadUsers();
 }
 
 async function loadUsers() {
-  const { data } = await (await supabase.from('user_profiles')).select('*,sites(name)');
+  const { data } = await (supabase.from('user_profiles')).select('*,sites(name)');
   const grid = document.getElementById('users-grid');
   if (!data || !data.length) { grid.innerHTML = '<div class="empty"><div class="empty-icon">👥</div><div class="empty-text">لا يوجد مستخدمون</div></div>'; return; }
   grid.innerHTML = data.map(u => `
