@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>منظومة الشدة المعدنية — حسن القاضي | v1.2.5</title>
+<title>منظومة الشدة المعدنية — حسن القاضي | v1.2.6</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -348,7 +348,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
     </div>
     <button class="login-btn" onclick="doLogin()">دخول إلى المنظومة</button>
     <div class="login-err" id="li-err"></div>
-    <div class="login-footer">منظومة إدارة الشدة المعدنية والسقالات &nbsp;|&nbsp; <span style="color:var(--amber)">v1.2.5</span></div>
+    <div class="login-footer">منظومة إدارة الشدة المعدنية والسقالات &nbsp;|&nbsp; <span style="color:var(--amber)">v1.2.6</span></div>
   </div>
 </div>
 
@@ -817,7 +817,14 @@ function fillSelects(){
       const o=document.createElement('option');
       o.value=s.id;o.textContent=s.name;el.appendChild(o);
     });
-    el.value=v;
+    // supervisor: auto-select and lock their site
+    if(ROLE!=='admin'&&SITE_ID){
+      el.value=SITE_ID;
+      el.disabled=true;
+    }else{
+      el.value=v;
+      el.disabled=false;
+    }
   });
   // Items
   const iids=['mm-item','mi-item','mt-item','fl-item','cb-con'];
@@ -884,18 +891,18 @@ async function showContractorBalance(conId){
 // ══════════════ DASHBOARD ══════════════
 async function loadDash(){
   try{
+    const sf=ROLE!=='admin'&&SITE_ID?`&site_id=eq.${SITE_ID}`:'';
     const [mvs,sites,items,cons]=await Promise.all([
-      GET('/rest/v1/movements?select=movement_type,quantity,direction&limit=1000'),
-      GET('/rest/v1/sites?select=id,name,supervisor_name,supervisor_phone,maps_url'),
+      GET(`/rest/v1/movements?select=movement_type,quantity,direction${sf}&limit=2000`),
+      ROLE==='admin'
+        ?GET('/rest/v1/sites?select=id,name,supervisor_name,supervisor_phone,maps_url')
+        :GET(`/rest/v1/sites?select=id,name,supervisor_name,supervisor_phone,maps_url&id=eq.${SITE_ID}`),
       GET('/rest/v1/items?select=id'),
-      GET('/rest/v1/contractors?select=id')
+      ROLE==='admin'?GET('/rest/v1/contractors?select=id'):GET(`/rest/v1/contractors?select=id&site_id=eq.${SITE_ID}`)
     ]);
     document.getElementById('hs-sites').textContent=sites.length;
     document.getElementById('hs-items').textContent=items.length;
     document.getElementById('hs-cons').textContent=cons.length;
-    // this month
-    const now=new Date(),m=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-    const thisMo=mvs.filter(r=>(r.movement_date||'').startsWith(m));
     document.getElementById('hs-mvs').textContent=mvs.length;
 
     const inn=mvs.filter(r=>r.movement_type==='وارد'&&r.direction!=='داخلي').reduce((a,r)=>a+(r.quantity||0),0);
@@ -924,7 +931,8 @@ async function loadDash(){
     document.getElementById('sites-cards-wrap').innerHTML=sc;
 
     // Last movements
-    const last=await GET('/rest/v1/movements?select=*,site:site_id(name),item:item_id(name)&order=created_at.desc&limit=10');
+    const lastUrl=`/rest/v1/movements?select=*,site:site_id(name),item:item_id(name)&order=created_at.desc&limit=10${sf}`;
+    const last=await GET(lastUrl);
     document.getElementById('dash-mvs-wrap').innerHTML=renderMvTable(last);
   }catch(e){console.error(e);}
 }
@@ -1095,6 +1103,7 @@ async function loadContractorsBal(){
     const site=document.getElementById('cb-site').value;
     const con=document.getElementById('cb-con').value;
     if(site)p+=`&site_id=eq.${site}`;
+    else if(ROLE!=='admin'&&SITE_ID)p+=`&site_id=eq.${SITE_ID}`;
     if(con)p+=`&contractor_id=eq.${con}`;
     const rows=await GET(p)||[];
     const bal={};
