@@ -415,7 +415,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
         </div>
 
         <div class="card">
-          <div class="card-header"><h3>📍 المواقع</h3><button class="btn btn-ghost btn-sm" onclick="go('sites-mgmt')">إدارة المواقع</button></div>
+          <div class="card-header"><h3>📍 المواقع</h3><button class="btn btn-ghost btn-sm" onclick="go('sites-mgmt')" id="btn-sites-mgmt">إدارة المواقع</button></div>
           <div id="sites-cards-wrap"><div class="loading"><div class="spinner"></div></div></div>
         </div>
 
@@ -782,6 +782,8 @@ async function boot(profile){
     ['n-users-mgmt','n-sites-mgmt','n-contractors-mgmt','n-items-mgmt','n-mv-transfer'].forEach(id=>{
       const el=document.getElementById(id);if(el)el.style.display='none';
     });
+    // hide sites-mgmt button in dashboard
+    const bsm=document.getElementById('btn-sites-mgmt');if(bsm)bsm.style.display='none';
   }
 
   // date
@@ -1278,6 +1280,9 @@ async function loadItemsList(){
 
 // ══════════════ NAVIGATION ══════════════
 function go(name){
+  // block admin-only sections for supervisor
+  const adminOnly=['sites-mgmt','users-mgmt','contractors-mgmt','items-mgmt','mv-transfer'];
+  if(ROLE!=='admin'&&adminOnly.includes(name)){toast('هذا القسم للأدمن فقط','err');return;}
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById(`page-${name}`)?.classList.add('active');
