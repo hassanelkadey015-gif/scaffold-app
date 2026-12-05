@@ -341,7 +341,10 @@ tr:hover td{background:rgba(255,255,255,.02);}
     </div>
     <div class="login-field">
       <label>كلمة السر</label>
-      <input type="password" id="li-pass" placeholder="••••••••" autocomplete="current-password">
+      <div style="position:relative">
+        <input type="password" id="li-pass" placeholder="••••••••" autocomplete="current-password" style="padding-left:44px;width:100%">
+        <button type="button" onclick="togglePass()" id="pass-eye" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;color:var(--text2);padding:0;line-height:1">👁️</button>
+      </div>
     </div>
     <button class="login-btn" onclick="doLogin()">دخول إلى المنظومة</button>
     <div class="login-err" id="li-err"></div>
@@ -1396,6 +1399,14 @@ async function deleteUser(userId,userName){
     toast('تم حذف المستخدم ✅','ok');
     await loadUsersList();
   }catch(e){toast('خطأ في الحذف: '+e.message,'err');}
+}
+
+
+function togglePass(){
+  const inp=document.getElementById('li-pass');
+  const btn=document.getElementById('pass-eye');
+  if(inp.type==='password'){inp.type='text';btn.textContent='🙈';}
+  else{inp.type='password';btn.textContent='👁️';}
 }
 
 </script>
