@@ -632,7 +632,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
     <div class="footer-copy">
       فكرة وإشراف: <strong>حسن القاضي</strong> &nbsp;|&nbsp; تنفيذ: <strong>سند الرقمية</strong>
     </div>
-    <a class="footer-wa" href="https://wa.me/201287835280" target="_blank">
+    <a class="footer-wa" href="https://wa.me/+201287835280" target="_blank">
       <span>💬</span> سند الرقمية — 01287835280
     </a>
   </div>
@@ -846,7 +846,7 @@ async function loadDash(){
     let sc='<div class="sites-grid">';
     sites.slice(0,12).forEach(s=>{
       const mapBtn=s.maps_url?`<a href="${s.maps_url}" target="_blank" class="btn btn-ghost btn-xs" style="margin-top:8px">📍 الموقع الجغرافي</a>`:'';
-      const waBtn=s.supervisor_phone?`<a href="https://wa.me/2${s.supervisor_phone.replace(/^0/,'')}" target="_blank" class="btn btn-wa btn-xs" style="margin-top:8px">💬 واتساب</a>`:'';
+      const waBtn=s.supervisor_phone?`<a href="https://wa.me/+20${s.supervisor_phone.replace(/^0/,'')}" target="_blank" class="btn btn-wa btn-xs" style="margin-top:8px">💬 واتساب</a>`:'';
       sc+=`<div class="site-card" onclick="go('inventory')">
         <div class="sc-name">📍 ${s.name}</div>
         ${s.supervisor_name?`<div class="sc-sup">👷 ${s.supervisor_name}</div>`:''}
@@ -1079,7 +1079,7 @@ async function saveSite(){
     }
     // إرسال بيانات المشرف على واتساب
     if(supPhone&&supPass&&supEmail){
-      const phone='2'+supPhone.replace(/^0/,'');
+      const phone='+20'+supPhone.replace(/^0/,'');
       const msg=`مرحباً ${supName||''}،\nتم إنشاء حسابك في منظومة الشدة المعدنية.\n\n🔗 الرابط: https://hassanelkadey015-gif.github.io/scaffold-app/\n📧 الإيميل: ${supEmail}\n🔑 كلمة السر: ${supPass}\n\nإشراف: حسن القاضي`;
       const waUrl=`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
       if(confirm('هل تريد إرسال بيانات الدخول على واتساب المشرف؟'))window.open(waUrl,'_blank');
@@ -1101,7 +1101,7 @@ async function loadSitesList(){
   if(!SITES.length){document.getElementById('sites-list-wrap').innerHTML='<div class="empty"><div class="e-icon">📍</div><p>لا توجد مواقع</p></div>';return;}
   let h='<table><thead><tr><th>الموقع</th><th>المشرف</th><th>الواتساب</th><th>الموقع الجغرافي</th><th></th></tr></thead><tbody>';
   SITES.forEach(s=>{
-    const wa=s.supervisor_phone?`<a href="https://wa.me/2${s.supervisor_phone.replace(/^0/,'')}" target="_blank" class="btn btn-wa btn-xs">💬 واتساب</a>`:'—';
+    const wa=s.supervisor_phone?`<a href="https://wa.me/+20${s.supervisor_phone.replace(/^0/,'')}" target="_blank" class="btn btn-wa btn-xs">💬 واتساب</a>`:'—';
     const map=s.maps_url?`<a href="${s.maps_url}" target="_blank" class="btn btn-blue btn-xs">📍 خريطة</a>`:'—';
     h+=`<tr>
       <td><strong>${s.name}</strong></td>
@@ -1155,7 +1155,7 @@ async function loadContractorsList(){
   if(!CONS.length){document.getElementById('cons-list-wrap').innerHTML='<div class="empty"><div class="e-icon">👷</div><p>لا يوجد مقاولون</p></div>';return;}
   let h='<table><thead><tr><th>المقاول</th><th>الموقع</th><th>واتساب</th><th></th></tr></thead><tbody>';
   CONS.forEach(c=>{
-    const wa=c.phone?`<a href="https://wa.me/2${c.phone.replace(/^0/,'')}" target="_blank" class="btn btn-wa btn-xs">💬</a>`:'—';
+    const wa=c.phone?`<a href="https://wa.me/+20${c.phone.replace(/^0/,'')}" target="_blank" class="btn btn-wa btn-xs">💬</a>`:'—';
     h+=`<tr><td><strong>${c.name}</strong></td><td>${c.site?.name||'—'}</td><td>${wa}</td><td><button class="btn btn-danger btn-xs" onclick="deleteContractor('${c.id}')">حذف</button></td></tr>`;
   });
   document.getElementById('cons-list-wrap').innerHTML=h+'</tbody></table>';
