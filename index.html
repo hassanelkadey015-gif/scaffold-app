@@ -1326,33 +1326,34 @@ async function loadUsersList(){
   const wrap=document.getElementById('users-list-wrap');
   wrap.innerHTML='<div class="loading"><div class="spinner"></div></div>';
   try{
-    const users=await GET('/rest/v1/user_profiles?select=*&order=created_at.desc');
+    const users=await api('POST','/rest/v1/rpc/list_users',{});
     if(!users||!users.length){wrap.innerHTML='<div class="empty-state">لا يوجد مستخدمون</div>';return;}
     const siteMap={};SITES.forEach(s=>siteMap[s.id]=s.name);
     wrap.innerHTML=`<table class="data-table"><thead><tr>
       <th>الاسم</th><th>الإيميل</th><th>الدور</th><th>الموقع</th><th>الإجراءات</th>
-    </tr></thead><tbody>${users.map(u=>`
-      <tr>
+    </tr></thead><tbody>${users.map((u,i)=>{
+      const safeU=JSON.stringify(u).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+      return `<tr>
         <td>${u.full_name||'-'}</td>
         <td style="direction:ltr;text-align:right">${u.email||'-'}</td>
         <td><span class="badge ${u.role==='admin'?'badge-warn':'badge-ok'}">${u.role==='admin'?'أدمن':'مشرف'}</span></td>
         <td>${u.site_id?siteMap[u.site_id]||u.site_id:u.role==='admin'?'جميع المواقع':'-'}</td>
         <td>
-          <button class="btn btn-ghost btn-sm" onclick="editUser(${JSON.stringify(JSON.stringify(u))})">✏️ تعديل</button>
+          <button class="btn btn-ghost btn-sm" onclick="editUserById('${u.id}','${(u.full_name||'').replace(/'/g,"\'")}','${u.email||''}','${u.role||'supervisor'}','${u.site_id||''}')">✏️ تعديل</button>
           <button class="btn btn-sm" style="background:var(--red2);color:#fff" onclick="deleteUser('${u.id}','${(u.full_name||'').replace(/'/g,"\'")}')">🗑️ حذف</button>
         </td>
-      </tr>`).join('')}</tbody></table>`;
+      </tr>`;
+    }).join('')}</tbody></table>`;
   }catch(e){wrap.innerHTML=`<div class="empty-state" style="color:var(--red2)">خطأ: ${e.message}</div>`;}
 }
 
-function editUser(jsonStr){
-  const u=JSON.parse(jsonStr);
-  document.getElementById('u-edit-id').value=u.id;
-  document.getElementById('u-fullname').value=u.full_name||'';
-  document.getElementById('u-email').value=u.email||'';
+function editUserById(id,fullName,email,role,siteId){
+  document.getElementById('u-edit-id').value=id;
+  document.getElementById('u-fullname').value=fullName||'';
+  document.getElementById('u-email').value=email||'';
   document.getElementById('u-pass').value='';
-  document.getElementById('u-role-sel').value=u.role||'supervisor';
-  document.getElementById('u-site-sel').value=u.site_id||'';
+  document.getElementById('u-role-sel').value=role||'supervisor';
+  document.getElementById('u-site-sel').value=siteId||'';
   document.getElementById('u-phone').value='';
   toggleUserSiteField();
   document.getElementById('u-fullname').focus();
