@@ -381,6 +381,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
       <div class="nav-item" onclick="go('contractors-bal')" id="n-contractors-bal"><span class="ico">👷‍♂️</span> أرصدة المقاولين</div>
 
       <div class="nav-section" id="adm-sec">الإدارة</div>
+      <div class="nav-item" onclick="go('users-mgmt')" id="n-users-mgmt"><span class="ico">👥</span> المستخدمين</div>
       <div class="nav-item" onclick="go('sites-mgmt')" id="n-sites-mgmt"><span class="ico">📍</span> المواقع والمشرفين</div>
       <div class="nav-item" onclick="go('contractors-mgmt')" id="n-contractors-mgmt"><span class="ico">👷</span> المقاولين</div>
       <div class="nav-item" onclick="go('items-mgmt')" id="n-items-mgmt"><span class="ico">🔩</span> الأصناف</div>
@@ -608,6 +609,43 @@ tr:hover td{background:rgba(255,255,255,.02);}
         </div>
       </div>
 
+      <!-- ══ USERS MANAGEMENT ══ -->
+      <div class="page" id="page-users-mgmt">
+        <div class="page-title">👥 إدارة المستخدمين</div>
+        <div class="card" style="padding:24px">
+          <div class="form-section-title">➕ إضافة / تعديل مستخدم</div>
+          <input type="hidden" id="u-edit-id">
+          <div class="form-grid">
+            <div class="fg"><label>الاسم الكامل</label><input type="text" id="u-fullname" placeholder="الاسم"></div>
+            <div class="fg"><label>الإيميل</label><input type="email" id="u-email" placeholder="email@app.com"></div>
+            <div class="fg"><label>كلمة السر</label><input type="text" id="u-pass" placeholder="اتركها فارغة للإبقاء على القديمة" autocomplete="off"></div>
+            <div class="fg">
+              <label>الدور</label>
+              <select id="u-role-sel" onchange="toggleUserSiteField()">
+                <option value="supervisor">مشرف موقع</option>
+                <option value="admin">أدمن</option>
+              </select>
+            </div>
+            <div class="fg" id="u-site-field">
+              <label>الموقع</label>
+              <select id="u-site-sel"><option value="">اختر الموقع</option></select>
+            </div>
+            <div class="fg" id="u-phone-field">
+              <label>رقم واتساب (لإرسال البيانات)</label>
+              <input type="text" id="u-phone" placeholder="01xxxxxxxxx">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveUser()">💾 حفظ المستخدم</button>
+            <button class="btn btn-ghost" onclick="clearUserForm()">جديد</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>👥 قائمة المستخدمين</h3></div>
+          <div id="users-list-wrap"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+      </div>
+
       <!-- ══ ITEMS MANAGEMENT ══ -->
       <div class="page" id="page-items-mgmt">
         <div class="page-title">🔩 الأصناف</div>
@@ -712,7 +750,7 @@ async function boot(){
 
   if(ROLE!=='admin'){
     document.getElementById('adm-sec').style.display='none';
-    ['n-sites-mgmt','n-contractors-mgmt','n-items-mgmt','n-mv-transfer'].forEach(id=>{
+    ['n-users-mgmt','n-sites-mgmt','n-contractors-mgmt','n-items-mgmt','n-mv-transfer'].forEach(id=>{
       const el=document.getElementById(id);if(el)el.style.display='none';
     });
   }
@@ -1207,6 +1245,7 @@ function go(name){
   if(name==='mv-log')loadLog();
   else if(name==='inventory')loadInventory();
   else if(name==='contractors-bal')loadContractorsBal();
+  else if(name==='users-mgmt'){loadUsersList();fillUserSiteSelect();}
   else if(name==='sites-mgmt'){loadSitesList();}
   else if(name==='contractors-mgmt')loadContractorsList();
   else if(name==='items-mgmt')loadItemsList();
@@ -1235,6 +1274,130 @@ function resetForm(prefix){
 
 // ══════════════ START ══════════════
 checkSession();
+
+// ══════════════ USERS MANAGEMENT ══════════════
+function toggleUserSiteField(){
+  const role=document.getElementById('u-role-sel').value;
+  document.getElementById('u-site-field').style.display=role==='supervisor'?'':'none';
+}
+
+function fillUserSiteSelect(){
+  const sel=document.getElementById('u-site-sel');
+  sel.innerHTML='<option value="">اختر الموقع</option>';
+  SITES.forEach(s=>sel.innerHTML+=`<option value="${s.id}">${s.name}</option>`);
+}
+
+function clearUserForm(){
+  document.getElementById('u-edit-id').value='';
+  document.getElementById('u-fullname').value='';
+  document.getElementById('u-email').value='';
+  document.getElementById('u-pass').value='';
+  document.getElementById('u-role-sel').value='supervisor';
+  document.getElementById('u-site-sel').value='';
+  document.getElementById('u-phone').value='';
+  toggleUserSiteField();
+}
+
+async function loadUsersList(){
+  const wrap=document.getElementById('users-list-wrap');
+  wrap.innerHTML='<div class="loading"><div class="spinner"></div></div>';
+  try{
+    const users=await GET('/rest/v1/user_profiles?select=*&order=created_at.desc');
+    if(!users||!users.length){wrap.innerHTML='<div class="empty-state">لا يوجد مستخدمون</div>';return;}
+    const siteMap={};SITES.forEach(s=>siteMap[s.id]=s.name);
+    wrap.innerHTML=`<table class="data-table"><thead><tr>
+      <th>الاسم</th><th>الإيميل</th><th>الدور</th><th>الموقع</th><th>الإجراءات</th>
+    </tr></thead><tbody>${users.map(u=>`
+      <tr>
+        <td>${u.full_name||'-'}</td>
+        <td style="direction:ltr;text-align:right">${u.email||'-'}</td>
+        <td><span class="badge ${u.role==='admin'?'badge-warn':'badge-ok'}">${u.role==='admin'?'أدمن':'مشرف'}</span></td>
+        <td>${u.site_id?siteMap[u.site_id]||u.site_id:u.role==='admin'?'جميع المواقع':'-'}</td>
+        <td>
+          <button class="btn btn-ghost btn-sm" onclick="editUser(${JSON.stringify(JSON.stringify(u))})">✏️ تعديل</button>
+          <button class="btn btn-sm" style="background:var(--red2);color:#fff" onclick="deleteUser('${u.id}','${(u.full_name||'').replace(/'/g,"\'")}')">🗑️ حذف</button>
+        </td>
+      </tr>`).join('')}</tbody></table>`;
+  }catch(e){wrap.innerHTML=`<div class="empty-state" style="color:var(--red2)">خطأ: ${e.message}</div>`;}
+}
+
+function editUser(jsonStr){
+  const u=JSON.parse(jsonStr);
+  document.getElementById('u-edit-id').value=u.id;
+  document.getElementById('u-fullname').value=u.full_name||'';
+  document.getElementById('u-email').value=u.email||'';
+  document.getElementById('u-pass').value='';
+  document.getElementById('u-role-sel').value=u.role||'supervisor';
+  document.getElementById('u-site-sel').value=u.site_id||'';
+  document.getElementById('u-phone').value='';
+  toggleUserSiteField();
+  document.getElementById('u-fullname').focus();
+  toast('تم تحميل بيانات المستخدم للتعديل','ok');
+}
+
+async function saveUser(){
+  const editId=document.getElementById('u-edit-id').value;
+  const fullName=document.getElementById('u-fullname').value.trim();
+  const email=document.getElementById('u-email').value.trim();
+  const pass=document.getElementById('u-pass').value.trim();
+  const role=document.getElementById('u-role-sel').value;
+  const siteId=document.getElementById('u-site-sel').value||null;
+  const phone=document.getElementById('u-phone').value.trim();
+
+  if(!fullName){toast('أدخل الاسم الكامل','err');return;}
+  if(!editId&&!email){toast('أدخل الإيميل','err');return;}
+  if(!editId&&!pass){toast('أدخل كلمة السر','err');return;}
+  if(role==='supervisor'&&!siteId){toast('اختر الموقع للمشرف','err');return;}
+
+  try{
+    if(editId){
+      // Update profile
+      const profileUpdate={full_name:fullName,role,site_id:role==='supervisor'?siteId:null};
+      await api('PATCH',`/rest/v1/user_profiles?id=eq.${editId}`,profileUpdate);
+      // If new password provided, update via RPC
+      if(pass){
+        try{
+          await api('POST','/rest/v1/rpc/update_user_password',{p_user_id:editId,p_password:pass});
+        }catch(ex){toast('تحديث كلمة السر: '+ex.message,'err');}
+      }
+      toast('تم تحديث المستخدم ✅','ok');
+    }else{
+      // Create new user via RPC
+      const siteName=siteId?(SITES.find(s=>s.id===siteId)||{name:''}).name:'جميع المواقع';
+      const res=await api('POST','/rest/v1/rpc/create_supervisor',{
+        p_email:email,p_password:pass,
+        p_full_name:fullName,
+        p_site_id:role==='supervisor'?siteId:'00000000-0000-0000-0000-000000000000'
+      });
+      if(res&&res.success===false)throw new Error(res.error);
+      // If admin role, update the profile to admin
+      if(role==='admin'&&res&&res.user_id){
+        await api('PATCH',`/rest/v1/user_profiles?id=eq.${res.user_id}`,{role:'admin',site_id:null});
+      }
+      toast('تم إنشاء المستخدم ✅','ok');
+      // Send WhatsApp if phone provided
+      if(phone){
+        const wp='+20'+phone.replace(/^0/,'');
+        const siteLine=role==='supervisor'?`\n📋 صلاحياتك: مشاهدة وتسجيل حركات موقع ${siteName} فقط`:'\n📋 صلاحياتك: أدمن — جميع المواقع';
+        const msg=`مرحباً ${fullName}،\nتم إنشاء حسابك في منظومة الشدة المعدنية.\n\n🔗 الرابط: https://hassanelkadey015-gif.github.io/scaffold-app/\n📧 الإيميل: ${email}\n🔑 كلمة السر: ${pass}${siteLine}\n\nإشراف: حسن القاضي`;
+        if(confirm('هل تريد إرسال بيانات الدخول على واتساب؟'))window.open(`https://wa.me/${wp}?text=${encodeURIComponent(msg)}`,'_blank');
+      }
+    }
+    clearUserForm();
+    await loadUsersList();
+  }catch(e){toast('خطأ: '+e.message,'err');}
+}
+
+async function deleteUser(userId,userName){
+  if(!confirm(`هل أنت متأكد من حذف المستخدم "${userName}"؟\nسيتم حذف حسابه نهائياً`))return;
+  try{
+    const res=await api('POST','/rest/v1/rpc/delete_user',{p_user_id:userId});
+    if(res&&res.success===false)throw new Error(res.error);
+    toast('تم حذف المستخدم ✅','ok');
+    await loadUsersList();
+  }catch(e){toast('خطأ في الحذف: '+e.message,'err');}
+}
+
 </script>
 </body>
 </html>
