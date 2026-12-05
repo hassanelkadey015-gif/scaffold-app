@@ -4,216 +4,362 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>منظومة الشدة المعدنية — حسن القاضي</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <style>
-:root {
-  --navy: #1A2332;
-  --navy2: #243044;
-  --navy3: #2e3d56;
-  --amber: #F0A500;
-  --amber2: #ffc53d;
-  --rust: #E05C2A;
-  --green: #2ecc71;
-  --red: #e74c3c;
-  --blue: #3498db;
-  --text: #e8edf5;
-  --text2: #9aabc2;
-  --border: #2e3d56;
-  --card: #1e2d42;
-  --radius: 10px;
+:root{
+  --navy:#0d1b2a;--navy2:#1a2d42;--navy3:#243550;--navy4:#2e3f60;
+  --amber:#f0a500;--amber2:#ffc53d;--amber3:#ffda85;
+  --rust:#e05c2a;--green:#27ae60;--green2:#2ecc71;
+  --red:#c0392b;--red2:#e74c3c;--blue:#2980b9;--blue2:#3498db;
+  --purple:#8e44ad;--teal:#16a085;
+  --text:#e8edf5;--text2:#8fa5c0;--text3:#5a7a9a;
+  --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.15);
+  --card:rgba(26,45,66,.8);--card2:rgba(13,27,42,.9);
+  --glass:rgba(255,255,255,.04);
+  --radius:12px;--radius2:8px;
+  --shadow:0 8px 32px rgba(0,0,0,.4);
+  --shadow2:0 2px 12px rgba(0,0,0,.3);
 }
-* { margin:0; padding:0; box-sizing:border-box; }
-body { font-family:'Cairo',sans-serif; background:var(--navy); color:var(--text); direction:rtl; min-height:100vh; }
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Cairo',sans-serif;background:var(--navy);color:var(--text);direction:rtl;min-height:100vh;overflow-x:hidden;}
 
-/* ===== TOPBAR ===== */
-#topbar {
-  background:var(--navy2);
-  border-bottom:2px solid var(--amber);
-  padding:0 20px;
-  display:flex; align-items:center; justify-content:space-between;
-  height:56px; position:sticky; top:0; z-index:100;
-  box-shadow:0 2px 12px rgba(0,0,0,0.4);
+/* ═══════════════ SCAFFOLD BG ═══════════════ */
+.scaffold-bg{
+  position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:linear-gradient(135deg,#0a1628 0%,#0d1b2a 40%,#0f2235 70%,#0a1628 100%);
 }
-#topbar .logo { font-size:17px; font-weight:900; color:var(--amber); display:flex; align-items:center; gap:8px; }
-#topbar .logo span { color:var(--text2); font-weight:400; font-size:13px; }
-#topbar .user-info { display:flex; align-items:center; gap:12px; font-size:13px; }
-#topbar .user-badge { background:var(--amber); color:var(--navy); padding:3px 10px; border-radius:20px; font-weight:700; font-size:12px; }
-#topbar .btn-logout { background:transparent; border:1px solid var(--border); color:var(--text2); padding:5px 12px; border-radius:6px; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; }
-#topbar .btn-logout:hover { border-color:var(--rust); color:var(--rust); }
-
-/* ===== SIDEBAR ===== */
-#layout { display:flex; min-height:calc(100vh - 56px); }
-#sidebar {
-  width:200px; background:var(--navy2); border-left:1px solid var(--border);
-  padding:16px 0; flex-shrink:0;
+.scaffold-bg::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 48px,rgba(240,165,0,.03) 48px,rgba(240,165,0,.03) 50px),
+    repeating-linear-gradient(90deg,transparent,transparent 48px,rgba(240,165,0,.03) 48px,rgba(240,165,0,.03) 50px);
 }
-.nav-section { padding:6px 16px 2px; font-size:11px; color:var(--text2); text-transform:uppercase; letter-spacing:1px; margin-top:8px; }
-.nav-item {
-  display:flex; align-items:center; gap:10px;
-  padding:10px 20px; cursor:pointer; font-size:14px; color:var(--text2);
-  border-right:3px solid transparent; transition:all .15s;
+.scaffold-bg::after{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 20%,rgba(240,165,0,.06) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 50% at 80% 80%,rgba(224,92,42,.05) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 60% at 50% 50%,rgba(41,128,185,.04) 0%,transparent 70%);
 }
-.nav-item:hover { background:var(--navy3); color:var(--text); }
-.nav-item.active { background:rgba(240,165,0,.12); color:var(--amber); border-right-color:var(--amber); font-weight:700; }
-.nav-item .icon { font-size:16px; width:20px; text-align:center; }
 
-/* ===== MAIN ===== */
-#main { flex:1; padding:24px; overflow-y:auto; }
-.page { display:none; }
-.page.active { display:block; }
-
-/* ===== CARDS ===== */
-.page-title { font-size:22px; font-weight:900; color:var(--amber); margin-bottom:20px; display:flex; align-items:center; gap:10px; }
-.stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:24px; }
-.stat-card {
-  background:var(--card); border-radius:var(--radius); padding:18px 16px;
-  border:1px solid var(--border); position:relative; overflow:hidden;
+/* SVG scaffold pattern overlay */
+.scaffold-pattern{
+  position:absolute;inset:0;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect x='10' y='10' width='4' height='80' fill='%23f0a500'/%3E%3Crect x='86' y='10' width='4' height='80' fill='%23f0a500'/%3E%3Crect x='10' y='10' width='80' height='4' fill='%23f0a500'/%3E%3Crect x='10' y='86' width='80' height='4' fill='%23f0a500'/%3E%3Crect x='10' y='46' width='80' height='4' fill='%23f0a500'/%3E%3Crect x='46' y='10' width='4' height='80' fill='%23f0a500'/%3E%3C/svg%3E");
+  background-size:100px 100px;
 }
-.stat-card::before { content:''; position:absolute; top:0; right:0; width:3px; height:100%; }
-.stat-card.amber::before { background:var(--amber); }
-.stat-card.green::before { background:var(--green); }
-.stat-card.red::before { background:var(--red); }
-.stat-card.blue::before { background:var(--blue); }
-.stat-card .label { font-size:12px; color:var(--text2); margin-bottom:6px; }
-.stat-card .value { font-size:28px; font-weight:900; }
-.stat-card.amber .value { color:var(--amber); }
-.stat-card.green .value { color:var(--green); }
-.stat-card.red .value { color:var(--red); }
-.stat-card.blue .value { color:var(--blue); }
 
-/* ===== TABLES ===== */
-.table-wrap { background:var(--card); border-radius:var(--radius); border:1px solid var(--border); overflow:hidden; margin-bottom:20px; }
-.table-header { padding:14px 18px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
-.table-header h3 { font-size:15px; font-weight:700; }
-table { width:100%; border-collapse:collapse; }
-th { background:var(--navy3); padding:10px 14px; text-align:right; font-size:12px; color:var(--text2); font-weight:600; border-bottom:1px solid var(--border); }
-td { padding:10px 14px; font-size:13px; border-bottom:1px solid rgba(46,61,86,.5); }
-tr:last-child td { border-bottom:none; }
-tr:hover td { background:rgba(255,255,255,.03); }
-.badge {
-  display:inline-block; padding:2px 10px; border-radius:20px; font-size:11px; font-weight:700;
+/* ═══════════════ LOGIN ═══════════════ */
+#login-screen{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;position:relative;z-index:10;
 }
-.badge.وارد { background:rgba(46,204,113,.15); color:var(--green); }
-.badge.صادر { background:rgba(231,76,60,.15); color:var(--red); }
-.badge.مرتجع { background:rgba(52,152,219,.15); color:var(--blue); }
-.badge.تسوية { background:rgba(240,165,0,.15); color:var(--amber); }
-.badge.تحويل { background:rgba(155,89,182,.15); color:#a855f7; }
-
-/* ===== BUTTONS ===== */
-.btn { display:inline-flex; align-items:center; gap:6px; padding:9px 18px; border-radius:7px; border:none; cursor:pointer; font-family:'Cairo',sans-serif; font-size:13px; font-weight:700; transition:all .15s; }
-.btn-primary { background:var(--amber); color:var(--navy); }
-.btn-primary:hover { background:var(--amber2); }
-.btn-success { background:var(--green); color:#fff; }
-.btn-danger { background:var(--red); color:#fff; }
-.btn-ghost { background:transparent; border:1px solid var(--border); color:var(--text2); }
-.btn-ghost:hover { border-color:var(--amber); color:var(--amber); }
-.btn-sm { padding:5px 12px; font-size:12px; }
-
-/* ===== FORMS ===== */
-.form-card { background:var(--card); border-radius:var(--radius); border:1px solid var(--border); padding:24px; margin-bottom:20px; }
-.form-card h3 { font-size:16px; font-weight:700; margin-bottom:18px; color:var(--amber); }
-.form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
-.form-group { display:flex; flex-direction:column; gap:5px; }
-.form-group label { font-size:12px; color:var(--text2); font-weight:600; }
-.form-group input, .form-group select, .form-group textarea {
-  background:var(--navy3); border:1px solid var(--border); border-radius:7px;
-  color:var(--text); padding:9px 12px; font-family:'Cairo',sans-serif; font-size:13px;
-  outline:none; transition:border .15s;
+.login-box{
+  background:rgba(13,27,42,.95);border:1px solid rgba(240,165,0,.3);
+  border-radius:20px;padding:48px 40px;width:400px;
+  box-shadow:0 0 60px rgba(240,165,0,.1),0 20px 60px rgba(0,0,0,.6);
+  backdrop-filter:blur(20px);position:relative;overflow:hidden;
 }
-.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--amber); }
-.form-group select option { background:var(--navy2); }
-.form-actions { margin-top:18px; display:flex; gap:10px; }
-
-/* ===== LOGIN ===== */
-#login-screen {
-  display:flex; align-items:center; justify-content:center;
-  min-height:100vh; background:var(--navy);
+.login-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,transparent,var(--amber),transparent);
 }
-.login-box {
-  background:var(--card); border-radius:14px; border:1px solid var(--border);
-  padding:40px; width:360px; box-shadow:0 20px 60px rgba(0,0,0,.5);
+.login-logo{text-align:center;margin-bottom:36px;}
+.login-logo .icon{font-size:52px;margin-bottom:12px;display:block;filter:drop-shadow(0 0 20px rgba(240,165,0,.5));}
+.login-logo h1{font-size:22px;font-weight:900;color:var(--amber);letter-spacing:-.5px;}
+.login-logo p{font-size:13px;color:var(--text2);margin-top:4px;}
+.login-field{margin-bottom:16px;}
+.login-field label{display:block;font-size:12px;color:var(--text2);font-weight:600;margin-bottom:6px;letter-spacing:.5px;}
+.login-field input{
+  width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border2);
+  border-radius:10px;color:var(--text);padding:12px 16px;
+  font-family:'Cairo',sans-serif;font-size:14px;outline:none;transition:all .2s;
 }
-.login-logo { text-align:center; margin-bottom:30px; }
-.login-logo h1 { font-size:22px; font-weight:900; color:var(--amber); }
-.login-logo p { font-size:13px; color:var(--text2); margin-top:4px; }
-.login-box .form-group { margin-bottom:14px; }
-.login-box .btn { width:100%; justify-content:center; padding:12px; font-size:15px; margin-top:6px; }
-.login-error { background:rgba(231,76,60,.15); border:1px solid rgba(231,76,60,.3); color:var(--red); padding:10px 14px; border-radius:7px; font-size:13px; margin-top:10px; display:none; }
+.login-field input:focus{border-color:var(--amber);background:rgba(240,165,0,.05);box-shadow:0 0 0 3px rgba(240,165,0,.1);}
+.login-btn{
+  width:100%;background:linear-gradient(135deg,var(--amber),#e09400);
+  color:var(--navy);padding:14px;border:none;border-radius:10px;
+  font-family:'Cairo',sans-serif;font-size:16px;font-weight:900;
+  cursor:pointer;margin-top:8px;transition:all .2s;
+  box-shadow:0 4px 20px rgba(240,165,0,.3);
+}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(240,165,0,.4);}
+.login-err{background:rgba(192,57,43,.15);border:1px solid rgba(192,57,43,.4);color:#ff6b6b;padding:10px 14px;border-radius:8px;font-size:13px;margin-top:12px;display:none;}
+.login-footer{text-align:center;margin-top:24px;font-size:11px;color:var(--text3);}
 
-/* ===== FILTERS ===== */
-.filter-bar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; align-items:center; }
-.filter-bar select, .filter-bar input { background:var(--navy3); border:1px solid var(--border); border-radius:7px; color:var(--text); padding:7px 12px; font-family:'Cairo',sans-serif; font-size:13px; outline:none; }
-.filter-bar select:focus, .filter-bar input:focus { border-color:var(--amber); }
+/* ═══════════════ APP SHELL ═══════════════ */
+#app{display:none;position:relative;z-index:1;}
 
-/* ===== MODAL ===== */
-.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:200; align-items:center; justify-content:center; }
-.modal-overlay.open { display:flex; }
-.modal { background:var(--card); border-radius:14px; border:1px solid var(--border); padding:28px; width:90%; max-width:560px; max-height:90vh; overflow-y:auto; }
-.modal h3 { font-size:18px; font-weight:900; color:var(--amber); margin-bottom:20px; }
-.modal-actions { margin-top:20px; display:flex; gap:10px; justify-content:flex-end; }
+/* TOPBAR */
+#topbar{
+  background:rgba(10,22,40,.95);border-bottom:1px solid rgba(240,165,0,.2);
+  padding:0 24px;display:flex;align-items:center;justify-content:space-between;
+  height:60px;position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(20px);box-shadow:0 2px 20px rgba(0,0,0,.5);
+}
+.topbar-logo{display:flex;align-items:center;gap:12px;}
+.topbar-logo .ico{font-size:24px;filter:drop-shadow(0 0 8px rgba(240,165,0,.6));}
+.topbar-logo h1{font-size:16px;font-weight:900;color:var(--amber);letter-spacing:-.3px;}
+.topbar-logo span{font-size:11px;color:var(--text3);margin-top:1px;display:block;}
+.topbar-user{display:flex;align-items:center;gap:10px;}
+.user-name{font-size:13px;color:var(--text2);}
+.role-badge{
+  padding:3px 12px;border-radius:20px;font-size:11px;font-weight:900;
+  background:linear-gradient(135deg,var(--amber),#e09400);color:var(--navy);
+}
+.btn-logout{
+  background:transparent;border:1px solid rgba(255,255,255,.1);color:var(--text3);
+  padding:6px 14px;border-radius:8px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:12px;
+  transition:all .2s;
+}
+.btn-logout:hover{border-color:var(--red2);color:var(--red2);}
 
-/* ===== TOAST ===== */
-#toast { position:fixed; bottom:24px; left:24px; z-index:300; display:flex; flex-direction:column; gap:8px; }
-.toast-item { background:var(--navy2); border:1px solid var(--border); border-radius:8px; padding:12px 18px; font-size:13px; display:flex; align-items:center; gap:10px; min-width:260px; box-shadow:0 4px 20px rgba(0,0,0,.4); animation:slideIn .3s; }
-.toast-item.success { border-color:var(--green); }
-.toast-item.error { border-color:var(--red); }
-@keyframes slideIn { from { transform:translateX(-20px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+/* LAYOUT */
+#layout{display:flex;min-height:calc(100vh - 60px);}
 
-/* ===== EMPTY ===== */
-.empty-state { text-align:center; padding:60px 20px; color:var(--text2); }
-.empty-state .icon { font-size:48px; margin-bottom:12px; }
-.empty-state p { font-size:14px; }
+/* SIDEBAR */
+#sidebar{
+  width:220px;background:rgba(10,18,32,.95);border-left:1px solid var(--border);
+  padding:12px 0;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);
+  overflow-y:auto;backdrop-filter:blur(20px);
+}
+#sidebar::-webkit-scrollbar{width:3px;}
+#sidebar::-webkit-scrollbar-track{background:transparent;}
+#sidebar::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.nav-section{padding:16px 18px 4px;font-size:10px;color:var(--text3);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 20px;
+  cursor:pointer;font-size:13px;color:var(--text2);
+  border-right:3px solid transparent;transition:all .15s;margin:1px 0;
+}
+.nav-item:hover{background:var(--glass);color:var(--text);}
+.nav-item.active{background:rgba(240,165,0,.1);color:var(--amber);border-right-color:var(--amber);font-weight:700;}
+.nav-item .ico{font-size:15px;width:20px;text-align:center;flex-shrink:0;}
 
-/* ===== LOADING ===== */
-.loading { text-align:center; padding:40px; color:var(--text2); }
-.spinner { width:32px; height:32px; border:3px solid var(--border); border-top-color:var(--amber); border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 12px; }
-@keyframes spin { to { transform:rotate(360deg); } }
+/* MAIN */
+#main{flex:1;padding:28px;overflow-y:auto;}
+.page{display:none;}
+.page.active{display:block;}
 
-/* ===== SITE SELECTOR (admin) ===== */
-.site-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:20px; }
-.site-tab { padding:6px 14px; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer; border:1px solid var(--border); color:var(--text2); background:transparent; transition:all .15s; font-family:'Cairo',sans-serif; }
-.site-tab:hover { border-color:var(--amber); color:var(--amber); }
-.site-tab.active { background:var(--amber); color:var(--navy); border-color:var(--amber); }
+/* ═══════════════ DASHBOARD ═══════════════ */
+.dash-hero{
+  background:linear-gradient(135deg,rgba(240,165,0,.12),rgba(224,92,42,.08),rgba(41,128,185,.06));
+  border:1px solid rgba(240,165,0,.2);border-radius:20px;padding:32px 36px;
+  margin-bottom:28px;position:relative;overflow:hidden;
+}
+.dash-hero::before{
+  content:'🏗️';position:absolute;left:30px;top:50%;transform:translateY(-50%);
+  font-size:120px;opacity:.05;
+}
+.dash-hero h2{font-size:28px;font-weight:900;color:var(--amber);margin-bottom:4px;}
+.dash-hero p{font-size:14px;color:var(--text2);}
+.dash-hero .hero-stats{display:flex;gap:32px;margin-top:20px;}
+.hero-stat .val{font-size:32px;font-weight:900;color:var(--amber);}
+.hero-stat .lbl{font-size:11px;color:var(--text3);margin-top:2px;}
 
-/* ===== RESPONSIVE ===== */
-@media(max-width:700px) {
-  #sidebar { display:none; }
-  #main { padding:14px; }
-  .stats-grid { grid-template-columns:1fr 1fr; }
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:28px;}
+.kpi{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;position:relative;overflow:hidden;transition:transform .2s;cursor:default;
+}
+.kpi:hover{transform:translateY(-2px);}
+.kpi::after{content:'';position:absolute;top:0;right:0;width:3px;height:100%;border-radius:0 var(--radius) var(--radius) 0;}
+.kpi.amber::after{background:linear-gradient(var(--amber),#e09400);}
+.kpi.green::after{background:linear-gradient(var(--green2),var(--green));}
+.kpi.red::after{background:linear-gradient(var(--red2),var(--red));}
+.kpi.blue::after{background:linear-gradient(var(--blue2),var(--blue));}
+.kpi.purple::after{background:linear-gradient(#a855f7,var(--purple));}
+.kpi .kpi-icon{font-size:28px;margin-bottom:10px;display:block;}
+.kpi .kpi-val{font-size:30px;font-weight:900;line-height:1;}
+.kpi.amber .kpi-val{color:var(--amber);}
+.kpi.green .kpi-val{color:var(--green2);}
+.kpi.red .kpi-val{color:var(--red2);}
+.kpi.blue .kpi-val{color:var(--blue2);}
+.kpi.purple .kpi-val{color:#a855f7;}
+.kpi .kpi-lbl{font-size:12px;color:var(--text2);margin-top:4px;}
+
+/* ═══════════════ CARDS / TABLES ═══════════════ */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px;backdrop-filter:blur(10px);}
+.card-header{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.card-header h3{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.card-body{padding:20px;}
+
+table{width:100%;border-collapse:collapse;}
+th{background:rgba(255,255,255,.03);padding:11px 16px;text-align:right;font-size:11px;color:var(--text3);font-weight:700;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+td{padding:11px 16px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.badge-وارد{background:rgba(39,174,96,.15);color:var(--green2);border:1px solid rgba(39,174,96,.2);}
+.badge-صادر{background:rgba(192,57,43,.15);color:var(--red2);border:1px solid rgba(192,57,43,.2);}
+.badge-مرتجع{background:rgba(41,128,185,.15);color:var(--blue2);border:1px solid rgba(41,128,185,.2);}
+.badge-تسوية{background:rgba(240,165,0,.15);color:var(--amber);border:1px solid rgba(240,165,0,.2);}
+.badge-تحويل{background:rgba(142,68,173,.15);color:#a855f7;border:1px solid rgba(142,68,173,.2);}
+.badge-داخلي{background:rgba(22,160,133,.15);color:#2dd4bf;border:1px solid rgba(22,160,133,.2);}
+.badge-افتتاحي{background:rgba(241,196,15,.15);color:#facc15;border:1px solid rgba(241,196,15,.2);}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;transition:all .15s;}
+.btn-primary{background:linear-gradient(135deg,var(--amber),#e09400);color:var(--navy);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(240,165,0,.3);}
+.btn-success{background:linear-gradient(135deg,var(--green2),var(--green));color:#fff;}
+.btn-danger{background:linear-gradient(135deg,var(--red2),var(--red));color:#fff;}
+.btn-blue{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;}
+.btn-ghost{background:var(--glass);border:1px solid var(--border2);color:var(--text2);}
+.btn-ghost:hover{border-color:var(--amber);color:var(--amber);}
+.btn-wa{background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;}
+.btn-sm{padding:5px 12px;font-size:12px;}
+.btn-xs{padding:3px 8px;font-size:11px;}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg label{font-size:11px;color:var(--text2);font-weight:700;letter-spacing:.5px;}
+.fg input,.fg select,.fg textarea{
+  background:rgba(255,255,255,.05);border:1px solid var(--border2);border-radius:8px;
+  color:var(--text);padding:10px 14px;font-family:'Cairo',sans-serif;font-size:13px;
+  outline:none;transition:all .2s;
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--amber);background:rgba(240,165,0,.04);box-shadow:0 0 0 3px rgba(240,165,0,.08);}
+.fg select option{background:var(--navy2);}
+.form-actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;}
+.form-section{margin-bottom:20px;}
+.form-section-title{font-size:13px;font-weight:700;color:var(--amber);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;}
+
+/* FILTERS */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center;padding:14px 20px;background:var(--glass);border:1px solid var(--border);border-radius:var(--radius2);}
+.filter-bar select,.filter-bar input{background:rgba(255,255,255,.05);border:1px solid var(--border2);border-radius:7px;color:var(--text);padding:7px 12px;font-family:'Cairo',sans-serif;font-size:12px;outline:none;}
+.filter-bar select:focus,.filter-bar input:focus{border-color:var(--amber);}
+
+/* PAGE TITLE */
+.page-title{font-size:24px;font-weight:900;color:var(--amber);margin-bottom:24px;display:flex;align-items:center;gap:12px;}
+.page-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(240,165,0,.3),transparent);}
+
+/* MOVEMENT TYPE TABS */
+.mv-type-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+.mv-type-tab{
+  padding:8px 16px;border-radius:30px;font-size:13px;font-weight:700;
+  cursor:pointer;border:2px solid var(--border2);color:var(--text2);
+  background:transparent;transition:all .2s;font-family:'Cairo',sans-serif;
+}
+.mv-type-tab:hover{border-color:var(--amber);color:var(--amber);}
+.mv-type-tab.active{color:var(--navy);border-color:transparent;}
+.mv-type-tab.t1.active{background:linear-gradient(135deg,var(--green2),var(--green));}
+.mv-type-tab.t2.active{background:linear-gradient(135deg,var(--amber),#e09400);}
+.mv-type-tab.t3.active{background:linear-gradient(135deg,var(--blue2),var(--blue));}
+.mv-type-tab.t4.active{background:linear-gradient(135deg,#a855f7,var(--purple));}
+
+/* DYNAMIC FORM SECTIONS */
+.mv-section{display:none;}
+.mv-section.active{display:block;}
+
+/* EMPTY / LOADING */
+.empty{text-align:center;padding:60px 20px;color:var(--text3);}
+.empty .e-icon{font-size:48px;margin-bottom:12px;opacity:.5;}
+.loading{text-align:center;padding:40px;}
+.spinner{width:36px;height:36px;border:3px solid var(--border2);border-top-color:var(--amber);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* TOAST */
+#toast{position:fixed;bottom:80px;left:24px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+.toast-item{
+  background:rgba(13,27,42,.97);border-radius:10px;padding:12px 18px;
+  font-size:13px;display:flex;align-items:center;gap:10px;min-width:280px;
+  box-shadow:var(--shadow);animation:toastIn .3s ease;border:1px solid var(--border2);
+}
+.toast-item.ok{border-color:rgba(39,174,96,.4);}
+.toast-item.err{border-color:rgba(192,57,43,.4);}
+@keyframes toastIn{from{transform:translateX(-16px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+/* FOOTER */
+#app-footer{
+  background:rgba(8,15,28,.98);border-top:1px solid var(--border);
+  padding:14px 24px;display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;
+}
+.footer-copy{font-size:11px;color:var(--text3);}
+.footer-copy strong{color:var(--text2);}
+.footer-wa{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.25);
+  color:#25d366;padding:5px 14px;border-radius:20px;
+  font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;
+  transition:all .2s;
+}
+.footer-wa:hover{background:rgba(37,211,102,.2);}
+
+/* SITE CARDS (dashboard) */
+.sites-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:20px;}
+.site-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;transition:all .2s;cursor:pointer;
+}
+.site-card:hover{border-color:rgba(240,165,0,.3);transform:translateY(-2px);box-shadow:var(--shadow2);}
+.site-card .sc-name{font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.site-card .sc-sup{font-size:12px;color:var(--text2);margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+.site-card .sc-stats{display:flex;gap:16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.sc-stat .sv{font-size:20px;font-weight:900;color:var(--amber);}
+.sc-stat .sl{font-size:10px;color:var(--text3);}
+
+/* CONTRACTOR BALANCE */
+.con-bal-pos{color:var(--red2);font-weight:700;}
+.con-bal-zero{color:var(--text3);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--navy2);border:1px solid var(--border2);border-radius:16px;padding:28px;width:90%;max-width:600px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow);}
+.modal h3{font-size:18px;font-weight:900;color:var(--amber);margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+.modal-actions{margin-top:20px;display:flex;gap:10px;justify-content:flex-end;}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  #sidebar{display:none;}
+  #main{padding:16px;}
+  .kpi-grid{grid-template-columns:1fr 1fr;}
+  .dash-hero .hero-stats{flex-wrap:wrap;gap:16px;}
 }
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
+<div class="scaffold-bg"><div class="scaffold-pattern"></div></div>
+
+<!-- ══════════ LOGIN ══════════ -->
 <div id="login-screen">
   <div class="login-box">
     <div class="login-logo">
-      <h1>🏗️ منظومة الشدة المعدنية</h1>
+      <span class="icon">🏗️</span>
+      <h1>منظومة الشدة المعدنية</h1>
       <p>حسن شريف القاضي</p>
     </div>
-    <div class="form-group">
+    <div class="login-field">
       <label>اسم المستخدم</label>
-      <input type="text" id="login-user" placeholder="hassan" autocomplete="username">
+      <input type="text" id="li-user" placeholder="hassan" autocomplete="username">
     </div>
-    <div class="form-group">
+    <div class="login-field">
       <label>كلمة السر</label>
-      <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+      <input type="password" id="li-pass" placeholder="••••••••" autocomplete="current-password">
     </div>
-    <button class="btn btn-primary" onclick="doLogin()">دخول</button>
-    <div class="login-error" id="login-error"></div>
+    <button class="login-btn" onclick="doLogin()">دخول إلى المنظومة</button>
+    <div class="login-err" id="li-err"></div>
+    <div class="login-footer">منظومة إدارة الشدة المعدنية والسقالات</div>
   </div>
 </div>
 
-<!-- APP -->
-<div id="app" style="display:none">
+<!-- ══════════ APP ══════════ -->
+<div id="app">
   <!-- Topbar -->
   <div id="topbar">
-    <div class="logo">🏗️ منظومة الشدة المعدنية <span id="site-label"></span></div>
-    <div class="user-info">
-      <span id="user-name"></span>
-      <span class="user-badge" id="user-role"></span>
+    <div class="topbar-logo">
+      <span class="ico">🏗️</span>
+      <div><h1>منظومة الشدة المعدنية</h1><span id="site-label">حسن شريف القاضي</span></div>
+    </div>
+    <div class="topbar-user">
+      <span class="user-name" id="u-name"></span>
+      <span class="role-badge" id="u-role"></span>
       <button class="btn-logout" onclick="doLogout()">خروج</button>
     </div>
   </div>
@@ -222,803 +368,856 @@ tr:hover td { background:rgba(255,255,255,.03); }
     <!-- Sidebar -->
     <div id="sidebar">
       <div class="nav-section">الرئيسية</div>
-      <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
-        <span class="icon">📊</span> لوحة التحكم
-      </div>
+      <div class="nav-item active" onclick="go('dash')" id="n-dash"><span class="ico">📊</span> لوحة التحكم</div>
 
       <div class="nav-section">الحركات</div>
-      <div class="nav-item" onclick="showPage('movements')" id="nav-movements">
-        <span class="icon">🔄</span> سجل الحركات
-      </div>
-      <div class="nav-item" onclick="showPage('add-movement')" id="nav-add-movement">
-        <span class="icon">➕</span> إضافة حركة
-      </div>
-      <div class="nav-item" onclick="showPage('transfer')" id="nav-transfer">
-        <span class="icon">↔️</span> تحويل بين مواقع
-      </div>
+      <div class="nav-item" onclick="go('mv-main')" id="n-mv-main"><span class="ico">🏭</span> مع المخزن الرئيسي</div>
+      <div class="nav-item" onclick="go('mv-internal')" id="n-mv-internal"><span class="ico">👷</span> حركة مقاول داخلية</div>
+      <div class="nav-item" onclick="go('mv-transfer')" id="n-mv-transfer"><span class="ico">↔️</span> تحويل بين مواقع</div>
+      <div class="nav-item" onclick="go('mv-log')" id="n-mv-log"><span class="ico">🔄</span> سجل الحركات</div>
 
       <div class="nav-section">المخزون</div>
-      <div class="nav-item" onclick="showPage('inventory')" id="nav-inventory">
-        <span class="icon">📦</span> الأرصدة الحالية
-      </div>
+      <div class="nav-item" onclick="go('inventory')" id="n-inventory"><span class="ico">📦</span> الأرصدة الحالية</div>
+      <div class="nav-item" onclick="go('contractors-bal')" id="n-contractors-bal"><span class="ico">👷‍♂️</span> أرصدة المقاولين</div>
 
-      <div class="nav-section" id="admin-nav-section">الإدارة</div>
-      <div class="nav-item" onclick="showPage('contractors')" id="nav-contractors">
-        <span class="icon">👷</span> المقاولين
-      </div>
-      <div class="nav-item" onclick="showPage('sites')" id="nav-sites">
-        <span class="icon">📍</span> المواقع
-      </div>
-      <div class="nav-item" onclick="showPage('items')" id="nav-items">
-        <span class="icon">🔩</span> الأصناف
-      </div>
+      <div class="nav-section" id="adm-sec">الإدارة</div>
+      <div class="nav-item" onclick="go('sites-mgmt')" id="n-sites-mgmt"><span class="ico">📍</span> المواقع والمشرفين</div>
+      <div class="nav-item" onclick="go('contractors-mgmt')" id="n-contractors-mgmt"><span class="ico">👷</span> المقاولين</div>
+      <div class="nav-item" onclick="go('items-mgmt')" id="n-items-mgmt"><span class="ico">🔩</span> الأصناف</div>
     </div>
 
     <!-- Main -->
     <div id="main">
 
-      <!-- DASHBOARD -->
-      <div class="page active" id="page-dashboard">
-        <div class="page-title">📊 لوحة التحكم</div>
-        <div class="stats-grid" id="dash-stats">
-          <div class="stat-card amber"><div class="label">إجمالي الأصناف</div><div class="value" id="stat-items">—</div></div>
-          <div class="stat-card blue"><div class="label">المواقع النشطة</div><div class="value" id="stat-sites">—</div></div>
-          <div class="stat-card green"><div class="label">إجمالي الوارد</div><div class="value" id="stat-in">—</div></div>
-          <div class="stat-card red"><div class="label">إجمالي الصادر</div><div class="value" id="stat-out">—</div></div>
+      <!-- ══ DASHBOARD ══ -->
+      <div class="page active" id="page-dash">
+        <div class="dash-hero">
+          <h2>🏗️ لوحة تحكم المنظومة</h2>
+          <p id="dash-date"></p>
+          <div class="hero-stats">
+            <div class="hero-stat"><div class="val" id="hs-sites">—</div><div class="lbl">موقع نشط</div></div>
+            <div class="hero-stat"><div class="val" id="hs-items">—</div><div class="lbl">صنف مسجل</div></div>
+            <div class="hero-stat"><div class="val" id="hs-mvs">—</div><div class="lbl">حركة هذا الشهر</div></div>
+            <div class="hero-stat"><div class="val" id="hs-cons">—</div><div class="lbl">مقاول</div></div>
+          </div>
         </div>
 
-        <!-- آخر الحركات -->
-        <div class="table-wrap">
-          <div class="table-header">
-            <h3>🔄 آخر الحركات</h3>
-            <button class="btn btn-ghost btn-sm" onclick="showPage('movements')">عرض الكل</button>
+        <div class="kpi-grid">
+          <div class="kpi amber"><span class="kpi-icon">📥</span><div class="kpi-val" id="k-in">—</div><div class="kpi-lbl">إجمالي الوارد</div></div>
+          <div class="kpi red"><span class="kpi-icon">📤</span><div class="kpi-val" id="k-out">—</div><div class="kpi-lbl">إجمالي الصادر</div></div>
+          <div class="kpi green"><span class="kpi-icon">🔄</span><div class="kpi-val" id="k-ret">—</div><div class="kpi-lbl">إجمالي المرتجع</div></div>
+          <div class="kpi blue"><span class="kpi-icon">↔️</span><div class="kpi-val" id="k-tr">—</div><div class="kpi-lbl">تحويلات بين مواقع</div></div>
+          <div class="kpi purple"><span class="kpi-icon">👷</span><div class="kpi-val" id="k-int">—</div><div class="kpi-lbl">حركات مقاولين</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>📍 المواقع</h3><button class="btn btn-ghost btn-sm" onclick="go('sites-mgmt')">إدارة المواقع</button></div>
+          <div id="sites-cards-wrap"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>🔄 آخر الحركات</h3><button class="btn btn-ghost btn-sm" onclick="go('mv-log')">عرض الكل</button></div>
+          <div id="dash-mvs-wrap"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+      </div>
+
+      <!-- ══ MOVEMENT: MAIN WAREHOUSE ══ -->
+      <div class="page" id="page-mv-main">
+        <div class="page-title">🏭 حركة مع المخزن الرئيسي</div>
+        <div class="card card-body" style="padding:24px">
+          <div class="form-grid">
+            <div class="fg"><label>التاريخ</label><input type="date" id="mm-date"></div>
+            <div class="fg"><label>الموقع</label><select id="mm-site"><option value="">اختر الموقع</option></select></div>
+            <div class="fg"><label>الصنف</label><select id="mm-item"><option value="">اختر الصنف</option></select></div>
+            <div class="fg">
+              <label>نوع الحركة</label>
+              <select id="mm-type">
+                <option value="">اختر</option>
+                <option value="وارد">📥 وارد</option>
+                <option value="صادر">📤 صادر</option>
+                <option value="مرتجع">🔄 مرتجع</option>
+                <option value="تسوية">⚖️ تسوية</option>
+                <option value="افتتاحي">🌟 رصيد افتتاحي</option>
+              </select>
+            </div>
+            <div class="fg"><label>الكمية</label><input type="number" id="mm-qty" min="1" placeholder="0"></div>
           </div>
-          <div id="dash-movements-wrap">
-            <div class="loading"><div class="spinner"></div>جاري التحميل...</div>
+          <div class="fg" style="margin-top:14px"><label>ملاحظات</label><textarea id="mm-note" rows="2" placeholder="ملاحظات..."></textarea></div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveMvMain()">💾 حفظ الحركة</button>
+            <button class="btn btn-ghost" onclick="resetForm('mm')">إعادة تعيين</button>
           </div>
         </div>
       </div>
 
-      <!-- MOVEMENTS -->
-      <div class="page" id="page-movements">
+      <!-- ══ MOVEMENT: INTERNAL (CONTRACTOR) ══ -->
+      <div class="page" id="page-mv-internal">
+        <div class="page-title">👷 حركة مقاول داخلية</div>
+        <div class="card" style="padding:24px">
+          <div class="form-section-title">📋 بيانات الحركة</div>
+          <div class="form-grid">
+            <div class="fg"><label>التاريخ</label><input type="date" id="mi-date"></div>
+            <div class="fg">
+              <label>الموقع</label>
+              <select id="mi-site" onchange="loadSiteContractors('mi')"><option value="">اختر الموقع</option></select>
+            </div>
+            <div class="fg"><label>المقاول</label><select id="mi-contractor"><option value="">اختر المقاول</option></select></div>
+            <div class="fg"><label>الصنف</label><select id="mi-item"><option value="">اختر الصنف</option></select></div>
+            <div class="fg">
+              <label>نوع الحركة</label>
+              <select id="mi-type">
+                <option value="صادر">📤 صادر للمقاول (دين عليه)</option>
+                <option value="وارد">📥 وارد من المقاول (سداد)</option>
+                <option value="مرتجع">🔄 مرتجع جزئي</option>
+                <option value="خصم">📋 مذكرة خصم</option>
+              </select>
+            </div>
+            <div class="fg"><label>الكمية</label><input type="number" id="mi-qty" min="1" placeholder="0"></div>
+          </div>
+          <div class="fg" style="margin-top:14px"><label>ملاحظات / سبب الخصم</label><textarea id="mi-note" rows="2" placeholder="ملاحظات أو سبب الخصم..."></textarea></div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveMvInternal()">💾 حفظ الحركة</button>
+            <button class="btn btn-ghost" onclick="resetForm('mi')">إعادة تعيين</button>
+          </div>
+        </div>
+
+        <!-- رصيد المقاول المحدد -->
+        <div id="contractor-bal-preview" style="display:none" class="card">
+          <div class="card-header"><h3>👷 رصيد المقاول</h3></div>
+          <div id="cbp-wrap"></div>
+        </div>
+      </div>
+
+      <!-- ══ MOVEMENT: TRANSFER ══ -->
+      <div class="page" id="page-mv-transfer">
+        <div class="page-title">↔️ تحويل بين مواقع</div>
+        <div class="card" style="padding:24px">
+          <div class="form-grid">
+            <div class="fg"><label>التاريخ</label><input type="date" id="mt-date"></div>
+            <div class="fg"><label>الصنف</label><select id="mt-item"><option value="">اختر الصنف</option></select></div>
+            <div class="fg"><label>من موقع</label><select id="mt-from"><option value="">اختر</option></select></div>
+            <div class="fg"><label>إلى موقع</label><select id="mt-to"><option value="">اختر</option></select></div>
+            <div class="fg"><label>الكمية</label><input type="number" id="mt-qty" min="1" placeholder="0"></div>
+          </div>
+          <div class="fg" style="margin-top:14px"><label>ملاحظات</label><textarea id="mt-note" rows="2" placeholder="سبب التحويل..."></textarea></div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveMvTransfer()">↔️ تنفيذ التحويل</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>↔️ سجل التحويلات</h3></div>
+          <div id="transfers-log-wrap"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+      </div>
+
+      <!-- ══ MOVEMENTS LOG ══ -->
+      <div class="page" id="page-mv-log">
         <div class="page-title">🔄 سجل الحركات</div>
         <div class="filter-bar">
-          <select id="filter-site" onchange="loadMovements()">
-            <option value="">كل المواقع</option>
-          </select>
-          <select id="filter-type" onchange="loadMovements()">
+          <select id="fl-site" onchange="loadLog()"><option value="">كل المواقع</option></select>
+          <select id="fl-type" onchange="loadLog()">
             <option value="">كل الأنواع</option>
-            <option>وارد</option><option>صادر</option><option>مرتجع</option><option>تسوية</option><option>تحويل</option>
+            <option>وارد</option><option>صادر</option><option>مرتجع</option>
+            <option>تسوية</option><option>افتتاحي</option><option>خصم</option><option>تحويل</option>
           </select>
-          <select id="filter-item" onchange="loadMovements()">
-            <option value="">كل الأصناف</option>
+          <select id="fl-dir" onchange="loadLog()">
+            <option value="">كل الاتجاهات</option>
+            <option value="رئيسي">مخزن رئيسي</option>
+            <option value="داخلي">داخلي مقاول</option>
+            <option value="تحويل">تحويل بين مواقع</option>
           </select>
-          <input type="date" id="filter-from" onchange="loadMovements()" placeholder="من تاريخ">
-          <input type="date" id="filter-to" onchange="loadMovements()" placeholder="إلى تاريخ">
-          <button class="btn btn-ghost btn-sm" onclick="clearFilters()">مسح الفلاتر</button>
+          <select id="fl-item" onchange="loadLog()"><option value="">كل الأصناف</option></select>
+          <input type="date" id="fl-from" onchange="loadLog()">
+          <input type="date" id="fl-to" onchange="loadLog()">
+          <button class="btn btn-ghost btn-sm" onclick="clearLog()">مسح</button>
         </div>
-        <div class="table-wrap">
-          <div id="movements-wrap">
-            <div class="loading"><div class="spinner"></div>جاري التحميل...</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ADD MOVEMENT -->
-      <div class="page" id="page-add-movement">
-        <div class="page-title">➕ إضافة حركة</div>
-        <div class="form-card">
-          <h3>بيانات الحركة</h3>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>التاريخ</label>
-              <input type="date" id="mv-date">
-            </div>
-            <div class="form-group">
-              <label>الموقع</label>
-              <select id="mv-site" onchange="loadContractorsForSite()">
-                <option value="">اختر الموقع</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>الصنف</label>
-              <select id="mv-item">
-                <option value="">اختر الصنف</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>نوع الحركة</label>
-              <select id="mv-type" onchange="onMoveTypeChange()">
-                <option value="">اختر</option>
-                <option>وارد</option>
-                <option>صادر</option>
-                <option>مرتجع</option>
-                <option>تسوية</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>الكمية</label>
-              <input type="number" id="mv-qty" min="1" placeholder="0">
-            </div>
-            <div class="form-group" id="mv-contractor-group" style="display:none">
-              <label>المقاول (اختياري)</label>
-              <select id="mv-contractor">
-                <option value="">بدون مقاول</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-group" style="margin-top:14px">
-            <label>ملاحظات</label>
-            <textarea id="mv-note" rows="2" placeholder="ملاحظات إضافية..."></textarea>
-          </div>
-          <div class="form-actions">
-            <button class="btn btn-primary" onclick="saveMovement()">💾 حفظ الحركة</button>
-            <button class="btn btn-ghost" onclick="resetMovementForm()">إعادة تعيين</button>
-          </div>
+        <div class="card">
+          <div id="log-wrap"><div class="loading"><div class="spinner"></div></div></div>
         </div>
       </div>
 
-      <!-- TRANSFER -->
-      <div class="page" id="page-transfer">
-        <div class="page-title">↔️ تحويل بين مواقع</div>
-        <div class="form-card">
-          <h3>بيانات التحويل</h3>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>التاريخ</label>
-              <input type="date" id="tr-date">
-            </div>
-            <div class="form-group">
-              <label>الصنف</label>
-              <select id="tr-item">
-                <option value="">اختر الصنف</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>من موقع (المصدر)</label>
-              <select id="tr-from">
-                <option value="">اختر</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>إلى موقع (الوجهة)</label>
-              <select id="tr-to">
-                <option value="">اختر</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>الكمية</label>
-              <input type="number" id="tr-qty" min="1" placeholder="0">
-            </div>
-          </div>
-          <div class="form-group" style="margin-top:14px">
-            <label>ملاحظات</label>
-            <textarea id="tr-note" rows="2" placeholder="سبب التحويل..."></textarea>
-          </div>
-          <div class="form-actions">
-            <button class="btn btn-primary" onclick="saveTransfer()">↔️ تنفيذ التحويل</button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <div class="table-header"><h3>سجل التحويلات</h3></div>
-          <div id="transfers-wrap">
-            <div class="loading"><div class="spinner"></div></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- INVENTORY -->
+      <!-- ══ INVENTORY ══ -->
       <div class="page" id="page-inventory">
         <div class="page-title">📦 الأرصدة الحالية</div>
         <div class="filter-bar">
-          <select id="inv-site" onchange="loadInventory()">
-            <option value="">كل المواقع</option>
-          </select>
-          <input type="text" id="inv-search" oninput="filterInventoryTable()" placeholder="بحث عن صنف...">
+          <select id="inv-site" onchange="loadInventory()"><option value="">كل المواقع</option></select>
+          <input type="text" id="inv-q" oninput="filterInv()" placeholder="🔍 بحث عن صنف...">
         </div>
-        <div class="table-wrap">
-          <div id="inventory-wrap">
-            <div class="loading"><div class="spinner"></div>جاري التحميل...</div>
+        <div class="card"><div id="inv-wrap"><div class="loading"><div class="spinner"></div></div></div></div>
+      </div>
+
+      <!-- ══ CONTRACTORS BALANCE ══ -->
+      <div class="page" id="page-contractors-bal">
+        <div class="page-title">👷‍♂️ أرصدة المقاولين</div>
+        <div class="filter-bar">
+          <select id="cb-site" onchange="loadContractorsBal()"><option value="">كل المواقع</option></select>
+          <select id="cb-con" onchange="loadContractorsBal()"><option value="">كل المقاولين</option></select>
+        </div>
+        <div class="card"><div id="cb-wrap"><div class="loading"><div class="spinner"></div></div></div></div>
+      </div>
+
+      <!-- ══ SITES MANAGEMENT ══ -->
+      <div class="page" id="page-sites-mgmt">
+        <div class="page-title">📍 المواقع والمشرفين</div>
+        <div class="card" style="padding:24px">
+          <div class="form-section-title">➕ إضافة / تعديل موقع</div>
+          <input type="hidden" id="s-id">
+          <div class="form-grid">
+            <div class="fg"><label>اسم الموقع</label><input type="text" id="s-name" placeholder="اسم الموقع"></div>
+            <div class="fg"><label>اسم المشرف</label><input type="text" id="s-sup-name" placeholder="اسم المشرف"></div>
+            <div class="fg"><label>رقم واتساب المشرف</label><input type="text" id="s-sup-phone" placeholder="01xxxxxxxxx"></div>
+            <div class="fg"><label>إيميل المشرف</label><input type="email" id="s-sup-email" placeholder="email@app.com"></div>
+            <div class="fg"><label>كلمة سر المشرف</label><input type="text" id="s-sup-pass" placeholder="كلمة السر" autocomplete="off"></div>
+            <div class="fg">
+              <label>رابط Google Maps</label>
+              <input type="text" id="s-maps" placeholder="https://maps.google.com/..." oninput="extractCoords()">
+            </div>
           </div>
+          <div class="form-grid" style="margin-top:10px">
+            <div class="fg"><label>خط العرض (Lat)</label><input type="text" id="s-lat" placeholder="30.0444" readonly></div>
+            <div class="fg"><label>خط الطول (Lng)</label><input type="text" id="s-lng" placeholder="31.2357" readonly></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveSite()">💾 حفظ الموقع</button>
+            <button class="btn btn-ghost" onclick="clearSiteForm()">جديد</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>📍 قائمة المواقع</h3></div>
+          <div id="sites-list-wrap"><div class="loading"><div class="spinner"></div></div></div>
         </div>
       </div>
 
-      <!-- CONTRACTORS -->
-      <div class="page" id="page-contractors">
+      <!-- ══ CONTRACTORS MANAGEMENT ══ -->
+      <div class="page" id="page-contractors-mgmt">
         <div class="page-title">👷 المقاولين</div>
-        <div class="form-card">
-          <h3>إضافة مقاول جديد</h3>
+        <div class="card" style="padding:24px">
           <div class="form-grid">
-            <div class="form-group">
-              <label>اسم المقاول</label>
-              <input type="text" id="con-name" placeholder="اسم المقاول">
-            </div>
-            <div class="form-group">
-              <label>الموقع</label>
-              <select id="con-site">
-                <option value="">اختر الموقع</option>
-              </select>
-            </div>
+            <div class="fg"><label>اسم المقاول</label><input type="text" id="c-name" placeholder="اسم المقاول"></div>
+            <div class="fg"><label>الموقع</label><select id="c-site"><option value="">اختر الموقع</option></select></div>
+            <div class="fg"><label>رقم الواتساب (اختياري)</label><input type="text" id="c-phone" placeholder="01xxxxxxxxx"></div>
           </div>
           <div class="form-actions">
-            <button class="btn btn-primary" onclick="saveContractor()">➕ إضافة</button>
+            <button class="btn btn-primary" onclick="saveContractor()">➕ إضافة مقاول</button>
           </div>
         </div>
-        <div class="table-wrap">
-          <div class="table-header"><h3>قائمة المقاولين</h3></div>
-          <div id="contractors-wrap">
-            <div class="loading"><div class="spinner"></div></div>
-          </div>
+        <div class="card">
+          <div class="card-header"><h3>👷 قائمة المقاولين</h3></div>
+          <div id="cons-list-wrap"><div class="loading"><div class="spinner"></div></div></div>
         </div>
       </div>
 
-      <!-- SITES -->
-      <div class="page" id="page-sites">
-        <div class="page-title">📍 المواقع</div>
-        <div class="form-card">
-          <h3>إضافة موقع جديد</h3>
-          <div class="form-grid">
-            <div class="form-group">
-              <label>اسم الموقع</label>
-              <input type="text" id="site-name" placeholder="اسم الموقع">
-            </div>
-          </div>
-          <div class="form-actions">
-            <button class="btn btn-primary" onclick="saveSite()">➕ إضافة</button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <div id="sites-wrap">
-            <div class="loading"><div class="spinner"></div></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ITEMS -->
-      <div class="page" id="page-items">
+      <!-- ══ ITEMS MANAGEMENT ══ -->
+      <div class="page" id="page-items-mgmt">
         <div class="page-title">🔩 الأصناف</div>
-        <div class="form-card">
-          <h3>إضافة صنف جديد</h3>
+        <div class="card" style="padding:24px">
           <div class="form-grid">
-            <div class="form-group">
-              <label>اسم الصنف</label>
-              <input type="text" id="item-name" placeholder="اسم الصنف">
-            </div>
+            <div class="fg"><label>اسم الصنف</label><input type="text" id="it-name" placeholder="اسم الصنف"></div>
+            <div class="fg"><label>الوحدة</label><input type="text" id="it-unit" placeholder="طقم / متر / قطعة"></div>
           </div>
-          <div class="form-actions">
-            <button class="btn btn-primary" onclick="saveItem()">➕ إضافة</button>
-          </div>
+          <div class="form-actions"><button class="btn btn-primary" onclick="saveItem()">➕ إضافة صنف</button></div>
         </div>
-        <div class="table-wrap">
-          <div id="items-wrap">
-            <div class="loading"><div class="spinner"></div></div>
-          </div>
+        <div class="card">
+          <div class="card-header"><h3>🔩 قائمة الأصناف</h3></div>
+          <div id="items-list-wrap"><div class="loading"><div class="spinner"></div></div></div>
         </div>
       </div>
 
     </div><!-- /main -->
   </div><!-- /layout -->
-</div><!-- /app -->
+
+  <!-- Footer -->
+  <div id="app-footer">
+    <div class="footer-copy">
+      فكرة وإشراف: <strong>حسن القاضي</strong> &nbsp;|&nbsp; تنفيذ: <strong>سند الرقمية</strong>
+    </div>
+    <a class="footer-wa" href="https://wa.me/201287835280" target="_blank">
+      <span>💬</span> سند الرقمية — 01287835280
+    </a>
+  </div>
+</div>
 
 <!-- TOAST -->
 <div id="toast"></div>
 
 <script>
-// ===== CONFIG =====
-const SB_URL = 'https://blmrtbtrrvhvmkyehzgt.supabase.co';
-const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsbXJ0YnRycnZodm1reWVoemd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjUzNTksImV4cCI6MjExMjA0MTM1OX0.TUpHJWNmlkYoG6nZeGKuU0kjuE3eyEBioQ7wwAx0j6c';
+// ══════════════ CONFIG ══════════════
+const SB = 'https://blmrtbtrrvhvmkyehzgt.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsbXJ0YnRycnZodm1reWVoemd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjUzNTksImV4cCI6MjExMjA0MTM1OX0.TUpHJWNmlkYoG6nZeGKuU0kjuE3eyEBioQ7wwAx0j6c';
 
-let TOKEN = null, USER_ID = null, USER_ROLE = 'admin', USER_SITE_ID = null;
-let allSites = [], allItems = [], allContractors = [];
+let TOKEN=null, UID=null, ROLE='admin', SITE_ID=null;
+let SITES=[], ITEMS=[], CONS=[];
 
-// ===== HTTP =====
-async function api(method, path, body) {
-  const h = { 'apikey': SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
-  if (TOKEN) h['Authorization'] = `Bearer ${TOKEN}`;
-  else h['Authorization'] = `Bearer ${SB_KEY}`;
-  const r = await fetch(SB_URL + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
-  if (!r.ok) { const e = await r.text(); throw new Error(e); }
-  const t = await r.text(); return t ? JSON.parse(t) : [];
+// ══════════════ HTTP ══════════════
+async function api(method,path,body){
+  const h={'apikey':KEY,'Content-Type':'application/json','Prefer':'return=minimal'};
+  h['Authorization']=`Bearer ${TOKEN||KEY}`;
+  const r=await fetch(SB+path,{method,headers:h,body:body?JSON.stringify(body):undefined});
+  if(!r.ok){const e=await r.text();throw new Error(e);}
+  const t=await r.text();return t?JSON.parse(t):[];
 }
-async function GET(path) { return api('GET', path); }
-async function POST(path, body) { return api('POST', path, body); }
-async function DELETE(path) { return api('DELETE', path); }
+const GET=p=>api('GET',p);
+const POST=(p,b)=>api('POST',p,b);
+const PATCH=(p,b)=>api('PATCH',p,b);
+const DEL=p=>api('DELETE',p);
 
-// ===== AUTH =====
-async function doLogin() {
-  const raw = document.getElementById('login-user').value.trim();
-  const pass = document.getElementById('login-pass').value;
-  const email = raw.includes('@') ? raw : raw + '@app.com';
-  try {
-    const r = await fetch(`${SB_URL}/auth/v1/token?grant_type=password`, {
-      method:'POST', headers:{'apikey':SB_KEY,'Content-Type':'application/json'},
-      body: JSON.stringify({email, password: pass})
+// ══════════════ AUTH ══════════════
+async function doLogin(){
+  const raw=document.getElementById('li-user').value.trim();
+  const pass=document.getElementById('li-pass').value;
+  const email=raw.includes('@')?raw:raw+'@app.com';
+  try{
+    const r=await fetch(`${SB}/auth/v1/token?grant_type=password`,{
+      method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({email,password:pass})
     });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.msg || 'خطأ في تسجيل الدخول');
-    TOKEN = d.access_token; USER_ID = d.user.id;
-    localStorage.setItem('sb_token', TOKEN);
-    localStorage.setItem('sb_uid', USER_ID);
-    await initApp();
-  } catch(e) {
-    const el = document.getElementById('login-error');
-    el.textContent = e.message; el.style.display='block';
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.msg||'بيانات الدخول غير صحيحة');
+    TOKEN=d.access_token;UID=d.user.id;
+    localStorage.setItem('sb_t',TOKEN);localStorage.setItem('sb_u',UID);
+    await boot();
+  }catch(e){
+    const el=document.getElementById('li-err');
+    el.textContent=e.message;el.style.display='block';
   }
 }
-document.getElementById('login-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('li-pass').onkeydown=e=>{if(e.key==='Enter')doLogin();};
 
-function doLogout() {
-  TOKEN = null; USER_ID = null;
-  localStorage.removeItem('sb_token');
-  localStorage.removeItem('sb_uid');
-  document.getElementById('app').style.display = 'none';
-  document.getElementById('login-screen').style.display = 'flex';
+function doLogout(){
+  TOKEN=null;UID=null;
+  localStorage.removeItem('sb_t');localStorage.removeItem('sb_u');
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
 }
 
-async function checkSession() {
-  const t = localStorage.getItem('sb_token');
-  const u = localStorage.getItem('sb_uid');
-  if (t && u) { TOKEN = t; USER_ID = u; await initApp(); }
+async function checkSession(){
+  const t=localStorage.getItem('sb_t'),u=localStorage.getItem('sb_u');
+  if(t&&u){TOKEN=t;UID=u;await boot();}
 }
 
-// ===== INIT =====
-async function initApp() {
-  document.getElementById('login-screen').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
+// ══════════════ BOOT ══════════════
+async function boot(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
 
-  // جلب ملف المستخدم
-  try {
-    const profiles = await GET(`/rest/v1/user_profiles?select=*&id=eq.${USER_ID}`);
-    if (profiles && profiles[0]) {
-      USER_ROLE = profiles[0].role || 'admin';
-      USER_SITE_ID = profiles[0].site_id;
-    }
-  } catch(e) {}
+  // profile
+  try{
+    const p=await GET(`/rest/v1/user_profiles?select=*&id=eq.${UID}`);
+    if(p&&p[0]){ROLE=p[0].role||'admin';SITE_ID=p[0].site_id;}
+  }catch(e){}
 
-  document.getElementById('user-role').textContent = USER_ROLE === 'admin' ? 'أدمن' : 'مشرف';
-  document.getElementById('user-name').textContent = 'حسن القاضي';
+  document.getElementById('u-role').textContent=ROLE==='admin'?'أدمن':'مشرف';
+  document.getElementById('u-name').textContent='حسن القاضي';
 
-  // إخفاء قسم الإدارة للمشرف
-  if (USER_ROLE !== 'admin') {
-    document.getElementById('admin-nav-section').style.display = 'none';
-    document.getElementById('nav-sites').style.display = 'none';
-    document.getElementById('nav-items').style.display = 'none';
-    document.getElementById('nav-transfer').style.display = 'none';
+  if(ROLE!=='admin'){
+    document.getElementById('adm-sec').style.display='none';
+    ['n-sites-mgmt','n-contractors-mgmt','n-items-mgmt','n-mv-transfer'].forEach(id=>{
+      const el=document.getElementById(id);if(el)el.style.display='none';
+    });
   }
 
-  // جلب الأساسيات
-  await Promise.all([loadSites(), loadItems(), loadContractors()]);
-  populateSelects();
-  setToday();
-  await loadDashboard();
+  // date
+  const now=new Date();
+  document.getElementById('dash-date').textContent=now.toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  await Promise.all([loadSites(),loadItems(),loadContractors()]);
+  fillSelects();
+  setDates();
+  await loadDash();
 }
 
-// ===== DATA LOADING =====
-async function loadSites() {
-  allSites = await GET('/rest/v1/sites?select=*&order=name') || [];
+// ══════════════ DATA ══════════════
+async function loadSites(){SITES=await GET('/rest/v1/sites?select=*&order=name')||[];}
+async function loadItems(){
+  ITEMS=await GET('/rest/v1/items?select=*&order=name')||[];
+  ITEMS=ITEMS.filter(i=>i.name!=='الإجمالي العام');
 }
-async function loadItems() {
-  allItems = await GET('/rest/v1/items?select=*&order=name') || [];
-  // تصفية "الإجمالي العام"
-  allItems = allItems.filter(i => i.name !== 'الإجمالي العام');
-}
-async function loadContractors() {
-  allContractors = await GET('/rest/v1/contractors?select=*,site:site_id(name)&order=name') || [];
+async function loadContractors(){
+  CONS=await GET('/rest/v1/contractors?select=*,site:site_id(name)&order=name')||[];
 }
 
-function populateSelects() {
-  const siteSelects = ['mv-site','tr-from','tr-to','con-site','inv-site','filter-site'];
-  siteSelects.forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const val = el.value;
-    const first = el.options[0] ? el.options[0].outerHTML : '';
-    el.innerHTML = first;
-    allSites.forEach(s => {
-      const o = document.createElement('option');
-      o.value = s.id; o.textContent = s.name; el.appendChild(o);
+function fillSelects(){
+  // Sites
+  const sids=['mm-site','mi-site','mt-from','mt-to','c-site','inv-site','fl-site','cb-site','fl-site'];
+  sids.forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const v=el.value,f=el.options[0]?.outerHTML||'';
+    el.innerHTML=f;
+    // filter by role
+    const sites=ROLE==='admin'?SITES:SITES.filter(s=>s.id===SITE_ID);
+    sites.forEach(s=>{
+      const o=document.createElement('option');
+      o.value=s.id;o.textContent=s.name;el.appendChild(o);
     });
-    el.value = val;
+    el.value=v;
   });
+  // Items
+  const iids=['mm-item','mi-item','mt-item','fl-item','cb-con'];
+  ['mm-item','mi-item','mt-item','fl-item'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;
+    const v=el.value,f=el.options[0]?.outerHTML||'';
+    el.innerHTML=f;
+    ITEMS.forEach(i=>{const o=document.createElement('option');o.value=i.id;o.textContent=i.name;el.appendChild(o);});
+    el.value=v;
+  });
+  // Contractors for filter
+  const cbcon=document.getElementById('cb-con');
+  if(cbcon){
+    cbcon.innerHTML='<option value="">كل المقاولين</option>';
+    CONS.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=`${c.name} (${c.site?.name||''})`;cbcon.appendChild(o);});
+  }
+}
 
-  const itemSelects = ['mv-item','tr-item','filter-item'];
-  itemSelects.forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const val = el.value;
-    const first = el.options[0] ? el.options[0].outerHTML : '';
-    el.innerHTML = first;
-    allItems.forEach(i => {
-      const o = document.createElement('option');
-      o.value = i.id; o.textContent = i.name; el.appendChild(o);
+function setDates(){
+  const today=new Date().toISOString().split('T')[0];
+  ['mm-date','mi-date','mt-date'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.value)el.value=today;});
+}
+
+async function loadSiteContractors(prefix){
+  const siteId=document.getElementById(prefix+'-site').value;
+  const sel=document.getElementById(prefix+'-contractor');
+  if(!sel)return;
+  sel.innerHTML='<option value="">اختر المقاول</option>';
+  if(!siteId)return;
+  CONS.filter(c=>c.site_id===siteId).forEach(c=>{
+    const o=document.createElement('option');o.value=c.id;o.textContent=c.name;sel.appendChild(o);
+  });
+  // show balance preview
+  sel.onchange=()=>showContractorBalance(sel.value);
+}
+
+async function showContractorBalance(conId){
+  const wrap=document.getElementById('contractor-bal-preview');
+  const inner=document.getElementById('cbp-wrap');
+  if(!conId){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  inner.innerHTML='<div class="loading"><div class="spinner"></div></div>';
+  try{
+    const rows=await GET(`/rest/v1/movements?select=movement_type,quantity,item:item_id(name)&contractor_id=eq.${conId}&direction=eq.داخلي`)||[];
+    const bal={};
+    rows.forEach(r=>{
+      const k=r.item_id||r.item?.name;
+      const nm=r.item?.name||k;
+      if(!bal[k])bal[k]={name:nm,qty:0};
+      if(r.movement_type==='صادر'||r.movement_type==='خصم')bal[k].qty+=(r.quantity||0);
+      else if(r.movement_type==='وارد'||r.movement_type==='مرتجع')bal[k].qty-=(r.quantity||0);
     });
-    el.value = val;
-  });
+    const entries=Object.values(bal).filter(b=>b.qty!==0);
+    if(!entries.length){inner.innerHTML='<div class="empty"><div class="e-icon">✅</div><p>رصيد صفر — لا توجد مديونية</p></div>';return;}
+    let h='<table><thead><tr><th>الصنف</th><th>المديونية</th></tr></thead><tbody>';
+    entries.forEach(e=>{
+      h+=`<tr><td>${e.name}</td><td class="con-bal-pos">${e.qty.toLocaleString('ar')} 📦</td></tr>`;
+    });
+    h+='</tbody></table>';
+    inner.innerHTML=h;
+  }catch(err){inner.innerHTML='<div class="empty"><p>خطأ في تحميل الرصيد</p></div>';}
 }
 
-function setToday() {
-  const today = new Date().toISOString().split('T')[0];
-  ['mv-date','tr-date'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el && !el.value) el.value = today;
-  });
-}
-
-// ===== DASHBOARD =====
-async function loadDashboard() {
-  try {
-    const [movements, sites, items] = await Promise.all([
-      GET('/rest/v1/movements?select=*,site:site_id(name),items(name),contractors(name)&order=created_at.desc&limit=50'),
-      GET('/rest/v1/sites?select=id'),
-      GET('/rest/v1/items?select=id')
+// ══════════════ DASHBOARD ══════════════
+async function loadDash(){
+  try{
+    const [mvs,sites,items,cons]=await Promise.all([
+      GET('/rest/v1/movements?select=movement_type,quantity,direction&limit=1000'),
+      GET('/rest/v1/sites?select=id,name,supervisor_name,supervisor_phone,maps_url'),
+      GET('/rest/v1/items?select=id'),
+      GET('/rest/v1/contractors?select=id')
     ]);
+    document.getElementById('hs-sites').textContent=sites.length;
+    document.getElementById('hs-items').textContent=items.length;
+    document.getElementById('hs-cons').textContent=cons.length;
+    // this month
+    const now=new Date(),m=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    const thisMo=mvs.filter(r=>(r.movement_date||'').startsWith(m));
+    document.getElementById('hs-mvs').textContent=mvs.length;
 
-    document.getElementById('stat-sites').textContent = sites.length;
-    document.getElementById('stat-items').textContent = items.length;
+    const inn=mvs.filter(r=>r.movement_type==='وارد'&&r.direction!=='داخلي').reduce((a,r)=>a+(r.quantity||0),0);
+    const out=mvs.filter(r=>r.movement_type==='صادر'&&r.direction!=='داخلي').reduce((a,r)=>a+(r.quantity||0),0);
+    const ret=mvs.filter(r=>r.movement_type==='مرتجع').reduce((a,r)=>a+(r.quantity||0),0);
+    const tr=mvs.filter(r=>r.direction==='تحويل').length/2;
+    const intl=mvs.filter(r=>r.direction==='داخلي').length;
+    document.getElementById('k-in').textContent=inn.toLocaleString('ar');
+    document.getElementById('k-out').textContent=out.toLocaleString('ar');
+    document.getElementById('k-ret').textContent=ret.toLocaleString('ar');
+    document.getElementById('k-tr').textContent=Math.round(tr).toLocaleString('ar');
+    document.getElementById('k-int').textContent=intl.toLocaleString('ar');
 
-    const ins = movements.filter(m => m.movement_type === 'وارد').reduce((a,m) => a + (m.quantity||0), 0);
-    const outs = movements.filter(m => m.movement_type === 'صادر').reduce((a,m) => a + (m.quantity||0), 0);
-    document.getElementById('stat-in').textContent = ins.toLocaleString('ar');
-    document.getElementById('stat-out').textContent = outs.toLocaleString('ar');
+    // Sites cards
+    let sc='<div class="sites-grid">';
+    sites.slice(0,12).forEach(s=>{
+      const mapBtn=s.maps_url?`<a href="${s.maps_url}" target="_blank" class="btn btn-ghost btn-xs" style="margin-top:8px">📍 الموقع الجغرافي</a>`:'';
+      const waBtn=s.supervisor_phone?`<a href="https://wa.me/2${s.supervisor_phone.replace(/^0/,'')}" target="_blank" class="btn btn-wa btn-xs" style="margin-top:8px">💬 واتساب</a>`:'';
+      sc+=`<div class="site-card" onclick="go('inventory')">
+        <div class="sc-name">📍 ${s.name}</div>
+        ${s.supervisor_name?`<div class="sc-sup">👷 ${s.supervisor_name}</div>`:''}
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${mapBtn}${waBtn}</div>
+      </div>`;
+    });
+    sc+='</div>';
+    document.getElementById('sites-cards-wrap').innerHTML=sc;
 
-    renderMovementsTable(movements.slice(0,10), 'dash-movements-wrap');
-  } catch(e) { console.error(e); }
+    // Last movements
+    const last=await GET('/rest/v1/movements?select=*,site:site_id(name),item:item_id(name)&order=created_at.desc&limit=10');
+    document.getElementById('dash-mvs-wrap').innerHTML=renderMvTable(last);
+  }catch(e){console.error(e);}
 }
 
-// ===== MOVEMENTS =====
-async function loadMovements() {
-  document.getElementById('movements-wrap').innerHTML = '<div class="loading"><div class="spinner"></div>جاري التحميل...</div>';
-  try {
-    let path = '/rest/v1/movements?select=*,site:site_id(name),items(name),contractors(name)&order=movement_date.desc,created_at.desc&limit=200';
-    const site = document.getElementById('filter-site').value;
-    const type = document.getElementById('filter-type').value;
-    const item = document.getElementById('filter-item').value;
-    const from = document.getElementById('filter-from').value;
-    const to   = document.getElementById('filter-to').value;
-    if (site) path += `&site_id=eq.${site}`;
-    if (type) path += `&movement_type=eq.${encodeURIComponent(type)}`;
-    if (item) path += `&item_id=eq.${item}`;
-    if (from) path += `&movement_date=gte.${from}`;
-    if (to)   path += `&movement_date=lte.${to}`;
-    if (USER_ROLE !== 'admin' && USER_SITE_ID) path += `&site_id=eq.${USER_SITE_ID}`;
-
-    const rows = await GET(path);
-    renderMovementsTable(rows, 'movements-wrap');
-  } catch(e) {
-    document.getElementById('movements-wrap').innerHTML = `<div class="empty-state"><p>خطأ: ${e.message}</p></div>`;
-  }
+// ══════════════ MOVEMENTS LOG ══════════════
+async function loadLog(){
+  document.getElementById('log-wrap').innerHTML='<div class="loading"><div class="spinner"></div></div>';
+  try{
+    let p='/rest/v1/movements?select=*,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&order=movement_date.desc,created_at.desc&limit=300';
+    const site=document.getElementById('fl-site').value;
+    const type=document.getElementById('fl-type').value;
+    const dir=document.getElementById('fl-dir').value;
+    const item=document.getElementById('fl-item').value;
+    const from=document.getElementById('fl-from').value;
+    const to=document.getElementById('fl-to').value;
+    if(site)p+=`&site_id=eq.${site}`;
+    if(type)p+=`&movement_type=eq.${encodeURIComponent(type)}`;
+    if(dir)p+=`&direction=eq.${encodeURIComponent(dir)}`;
+    if(item)p+=`&item_id=eq.${item}`;
+    if(from)p+=`&movement_date=gte.${from}`;
+    if(to)p+=`&movement_date=lte.${to}`;
+    if(ROLE!=='admin'&&SITE_ID)p+=`&site_id=eq.${SITE_ID}`;
+    const rows=await GET(p);
+    document.getElementById('log-wrap').innerHTML=renderMvTable(rows,true);
+  }catch(e){document.getElementById('log-wrap').innerHTML=`<div class="empty"><p>خطأ: ${e.message}</p></div>`;}
+}
+function clearLog(){
+  ['fl-site','fl-type','fl-dir','fl-item'].forEach(id=>document.getElementById(id).value='');
+  ['fl-from','fl-to'].forEach(id=>document.getElementById(id).value='');
+  loadLog();
 }
 
-function renderMovementsTable(rows, containerId) {
-  const wrap = document.getElementById(containerId);
-  if (!rows || rows.length === 0) {
-    wrap.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>لا توجد حركات</p></div>';
-    return;
-  }
-  let html = `<table><thead><tr>
-    <th>التاريخ</th><th>الموقع</th><th>الصنف</th><th>النوع</th><th>الكمية</th><th>المقاول</th><th>ملاحظات</th>
-  </tr></thead><tbody>`;
-  rows.forEach(r => {
-    const date = r.movement_date || r.created_at?.split('T')[0] || '—';
-    const site = r.site?.name || '—';
-    const item = r.items?.name || '—';
-    const type = r.movement_type || '—';
-    const con  = r.contractors?.name || '';
-    html += `<tr>
-      <td>${date}</td>
-      <td>${site}</td>
-      <td>${item}</td>
-      <td><span class="badge ${type}">${type}</span></td>
+function renderMvTable(rows,showDir=false){
+  if(!rows||!rows.length)return'<div class="empty"><div class="e-icon">📭</div><p>لا توجد حركات</p></div>';
+  let h=`<table><thead><tr><th>التاريخ</th><th>الموقع</th><th>الصنف</th><th>النوع</th>${showDir?'<th>الاتجاه</th>':''}<th>الكمية</th><th>المقاول</th><th>ملاحظات</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    const dir=r.direction||'رئيسي';
+    const dirBadge=showDir?`<td><span class="badge badge-${dir==='داخلي'?'داخلي':dir==='تحويل'?'تحويل':'تسوية'}" style="font-size:10px">${dir}</span></td>`:'';
+    h+=`<tr>
+      <td>${r.movement_date||'—'}</td>
+      <td>${r.site?.name||'—'}</td>
+      <td>${r.item?.name||'—'}</td>
+      <td><span class="badge badge-${r.movement_type}">${r.movement_type||'—'}</span></td>
+      ${dirBadge}
       <td><strong>${(r.quantity||0).toLocaleString('ar')}</strong></td>
-      <td>${con}</td>
-      <td style="color:var(--text2);font-size:12px">${r.note||''}</td>
+      <td>${r.contractor?.name||''}</td>
+      <td style="color:var(--text3);font-size:12px;max-width:200px">${r.note||''}</td>
     </tr>`;
   });
-  html += '</tbody></table>';
-  wrap.innerHTML = html;
+  return h+'</tbody></table>';
 }
 
-function clearFilters() {
-  ['filter-site','filter-type','filter-item'].forEach(id => document.getElementById(id).value = '');
-  ['filter-from','filter-to'].forEach(id => document.getElementById(id).value = '');
-  loadMovements();
+// ══════════════ SAVE MOVEMENTS ══════════════
+async function saveMvMain(){
+  const siteId=document.getElementById('mm-site').value;
+  const itemId=document.getElementById('mm-item').value;
+  const type=document.getElementById('mm-type').value;
+  const qty=parseInt(document.getElementById('mm-qty').value);
+  const date=document.getElementById('mm-date').value;
+  const note=document.getElementById('mm-note').value.trim();
+  if(!siteId||!itemId||!type||!qty||!date){toast('يرجى ملء جميع الحقول','err');return;}
+  try{
+    await POST('/rest/v1/movements',[{
+      site_id:siteId,item_id:itemId,movement_type:type,
+      quantity:qty,movement_date:date,note:note||null,
+      created_by:UID,direction:'رئيسي'
+    }]);
+    toast(`تم حفظ حركة ${type} بنجاح ✅`,'ok');
+    resetForm('mm');loadDash();
+  }catch(e){toast('خطأ: '+e.message,'err');}
 }
 
-// ===== ADD MOVEMENT =====
-function onMoveTypeChange() {
-  const type = document.getElementById('mv-type').value;
-  const group = document.getElementById('mv-contractor-group');
-  group.style.display = (type === 'وارد' || type === 'صادر' || type === 'مرتجع') ? 'flex' : 'none';
+async function saveMvInternal(){
+  const siteId=document.getElementById('mi-site').value;
+  const conId=document.getElementById('mi-contractor').value;
+  const itemId=document.getElementById('mi-item').value;
+  const type=document.getElementById('mi-type').value;
+  const qty=parseInt(document.getElementById('mi-qty').value);
+  const date=document.getElementById('mi-date').value;
+  const note=document.getElementById('mi-note').value.trim();
+  if(!siteId||!conId||!itemId||!qty||!date){toast('يرجى ملء جميع الحقول','err');return;}
+  try{
+    await POST('/rest/v1/movements',[{
+      site_id:siteId,item_id:itemId,movement_type:type,
+      quantity:qty,movement_date:date,note:note||null,
+      created_by:UID,direction:'داخلي',contractor_id:conId
+    }]);
+    toast(`تم تسجيل ${type} داخلي للمقاول ✅`,'ok');
+    resetForm('mi');
+    showContractorBalance(conId);
+    loadDash();
+  }catch(e){toast('خطأ: '+e.message,'err');}
 }
 
-async function loadContractorsForSite() {
-  const siteId = document.getElementById('mv-site').value;
-  const sel = document.getElementById('mv-contractor');
-  sel.innerHTML = '<option value="">بدون مقاول</option>';
-  if (!siteId) return;
-  const cons = allContractors.filter(c => c.site_id === siteId);
-  cons.forEach(c => {
-    const o = document.createElement('option');
-    o.value = c.id; o.textContent = c.name; sel.appendChild(o);
+async function saveMvTransfer(){
+  const itemId=document.getElementById('mt-item').value;
+  const fromId=document.getElementById('mt-from').value;
+  const toId=document.getElementById('mt-to').value;
+  const qty=parseInt(document.getElementById('mt-qty').value);
+  const date=document.getElementById('mt-date').value;
+  const note=document.getElementById('mt-note').value.trim();
+  if(!itemId||!fromId||!toId||!qty||!date){toast('يرجى ملء جميع الحقول','err');return;}
+  if(fromId===toId){toast('الموقعان متطابقان!','err');return;}
+  const fromName=SITES.find(s=>s.id===fromId)?.name||'';
+  const toName=SITES.find(s=>s.id===toId)?.name||'';
+  try{
+    await POST('/rest/v1/movements',[
+      {site_id:fromId,item_id:itemId,movement_type:'صادر',quantity:qty,movement_date:date,note:`تحويل إلى ${toName} — ${note}`,created_by:UID,direction:'تحويل',from_site_id:fromId,to_site_id:toId},
+      {site_id:toId,item_id:itemId,movement_type:'وارد',quantity:qty,movement_date:date,note:`تحويل من ${fromName} — ${note}`,created_by:UID,direction:'تحويل',from_site_id:fromId,to_site_id:toId}
+    ]);
+    toast('تم التحويل بنجاح ✅','ok');
+    ['mt-item','mt-from','mt-to'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('mt-qty').value='';
+    document.getElementById('mt-note').value='';
+    loadTransfersLog();loadDash();
+  }catch(e){toast('خطأ: '+e.message,'err');}
+}
+
+async function loadTransfersLog(){
+  document.getElementById('transfers-log-wrap').innerHTML='<div class="loading"><div class="spinner"></div></div>';
+  try{
+    const rows=await GET('/rest/v1/movements?select=*,site:site_id(name),item:item_id(name)&direction=eq.تحويل&order=movement_date.desc&limit=100')||[];
+    document.getElementById('transfers-log-wrap').innerHTML=renderMvTable(rows);
+  }catch(e){document.getElementById('transfers-log-wrap').innerHTML='';}
+}
+
+// ══════════════ INVENTORY ══════════════
+let invData=[];
+async function loadInventory(){
+  document.getElementById('inv-wrap').innerHTML='<div class="loading"><div class="spinner"></div></div>';
+  try{
+    let p='/rest/v1/movements?select=site_id,item_id,movement_type,quantity,direction,site:site_id(name),item:item_id(name)';
+    const site=document.getElementById('inv-site').value;
+    if(site)p+=`&site_id=eq.${site}`;
+    if(ROLE!=='admin'&&SITE_ID)p+=`&site_id=eq.${SITE_ID}`;
+    const rows=await GET(p)||[];
+    const bal={};
+    rows.forEach(r=>{
+      if(r.direction==='داخلي')return; // exclude internal movements from site balance
+      const k=`${r.site_id}|${r.item_id}`;
+      if(!bal[k])bal[k]={site:r.site?.name,item:r.item?.name,qty:0};
+      if(['وارد','تسوية','افتتاحي','مرتجع'].includes(r.movement_type))bal[k].qty+=(r.quantity||0);
+      else if(r.movement_type==='صادر')bal[k].qty-=(r.quantity||0);
+    });
+    invData=Object.values(bal).filter(b=>b.qty!==0).sort((a,b)=>(a.site||'').localeCompare(b.site||'','ar'));
+    renderInv(invData);
+  }catch(e){document.getElementById('inv-wrap').innerHTML=`<div class="empty"><p>خطأ: ${e.message}</p></div>`;}
+}
+function renderInv(data){
+  if(!data||!data.length){document.getElementById('inv-wrap').innerHTML='<div class="empty"><div class="e-icon">📦</div><p>لا توجد بيانات</p></div>';return;}
+  let h='<table><thead><tr><th>الموقع</th><th>الصنف</th><th>الرصيد</th></tr></thead><tbody>';
+  data.forEach(r=>{
+    const c=r.qty>0?'var(--green2)':r.qty<0?'var(--red2)':'var(--text3)';
+    h+=`<tr><td>${r.site||'—'}</td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900;font-size:16px">${r.qty.toLocaleString('ar')}</td></tr>`;
   });
+  document.getElementById('inv-wrap').innerHTML=h+'</tbody></table>';
+}
+function filterInv(){
+  const q=document.getElementById('inv-q').value.toLowerCase();
+  renderInv(q?invData.filter(r=>(r.item||'').toLowerCase().includes(q)||(r.site||'').toLowerCase().includes(q)):invData);
 }
 
-async function saveMovement() {
-  const siteId = document.getElementById('mv-site').value;
-  const itemId = document.getElementById('mv-item').value;
-  const type   = document.getElementById('mv-type').value;
-  const qty    = parseInt(document.getElementById('mv-qty').value);
-  const date   = document.getElementById('mv-date').value;
-  const note   = document.getElementById('mv-note').value.trim();
-  const conId  = document.getElementById('mv-contractor').value;
-
-  if (!siteId || !itemId || !type || !qty || !date) {
-    toast('يرجى ملء جميع الحقول المطلوبة', 'error'); return;
-  }
-
-  try {
-    await POST('/rest/v1/movements', [{
-      site_id: siteId,
-      item_id: itemId,
-      movement_type: type,
-      quantity: qty,
-      movement_date: date,
-      note: note || null,
-      contractor_id: conId || null,
-      created_by: USER_ID,
-      direction: 'خارجي'
-    }]);
-    toast('تم حفظ الحركة بنجاح ✅', 'success');
-    resetMovementForm();
-    loadDashboard();
-  } catch(e) {
-    toast('خطأ: ' + e.message, 'error');
-  }
+// ══════════════ CONTRACTORS BALANCE ══════════════
+async function loadContractorsBal(){
+  document.getElementById('cb-wrap').innerHTML='<div class="loading"><div class="spinner"></div></div>';
+  try{
+    let p='/rest/v1/movements?select=site_id,item_id,contractor_id,movement_type,quantity,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&direction=eq.داخلي';
+    const site=document.getElementById('cb-site').value;
+    const con=document.getElementById('cb-con').value;
+    if(site)p+=`&site_id=eq.${site}`;
+    if(con)p+=`&contractor_id=eq.${con}`;
+    const rows=await GET(p)||[];
+    const bal={};
+    rows.forEach(r=>{
+      if(!r.contractor_id)return;
+      const k=`${r.contractor_id}|${r.item_id}`;
+      if(!bal[k])bal[k]={site:r.site?.name,con:r.contractor?.name,item:r.item?.name,qty:0};
+      if(r.movement_type==='صادر'||r.movement_type==='خصم')bal[k].qty+=(r.quantity||0);
+      else if(r.movement_type==='وارد'||r.movement_type==='مرتجع')bal[k].qty-=(r.quantity||0);
+    });
+    const data=Object.values(bal);
+    if(!data.length){document.getElementById('cb-wrap').innerHTML='<div class="empty"><div class="e-icon">✅</div><p>لا توجد مديونيات</p></div>';return;}
+    let h='<table><thead><tr><th>الموقع</th><th>المقاول</th><th>الصنف</th><th>المديونية</th><th></th></tr></thead><tbody>';
+    data.forEach(r=>{
+      const c=r.qty>0?'var(--red2)':r.qty<0?'var(--green2)':'var(--text3)';
+      const lbl=r.qty>0?'دين عليه':r.qty<0?'له فضل':'متصفي';
+      h+=`<tr><td>${r.site||'—'}</td><td><strong>${r.con||'—'}</strong></td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900">${Math.abs(r.qty).toLocaleString('ar')} — ${lbl}</td><td></td></tr>`;
+    });
+    document.getElementById('cb-wrap').innerHTML=h+'</tbody></table>';
+  }catch(e){document.getElementById('cb-wrap').innerHTML=`<div class="empty"><p>خطأ: ${e.message}</p></div>`;}
 }
 
-function resetMovementForm() {
-  ['mv-site','mv-item','mv-type','mv-contractor'].forEach(id => document.getElementById(id).value = '');
-  ['mv-qty','mv-note'].forEach(id => document.getElementById(id).value = '');
-  document.getElementById('mv-contractor-group').style.display = 'none';
-  setToday();
+// ══════════════ SITES ══════════════
+function extractCoords(){
+  const url=document.getElementById('s-maps').value;
+  const m=url.match(/@(-?\d+\.?\d*),(-?\d+\.?\d*)/)||url.match(/[?&]q=(-?\d+\.?\d*),(-?\d+\.?\d*)/)||url.match(/\/(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)/);
+  if(m){document.getElementById('s-lat').value=m[1];document.getElementById('s-lng').value=m[2];}
 }
 
-// ===== TRANSFER =====
-async function saveTransfer() {
-  const itemId  = document.getElementById('tr-item').value;
-  const fromId  = document.getElementById('tr-from').value;
-  const toId    = document.getElementById('tr-to').value;
-  const qty     = parseInt(document.getElementById('tr-qty').value);
-  const date    = document.getElementById('tr-date').value;
-  const note    = document.getElementById('tr-note').value.trim();
-
-  if (!itemId || !fromId || !toId || !qty || !date) {
-    toast('يرجى ملء جميع الحقول', 'error'); return;
-  }
-  if (fromId === toId) { toast('الموقعان متطابقان!', 'error'); return; }
-
-  try {
-    // صادر من المصدر
-    await POST('/rest/v1/movements', [{
-      site_id: fromId, item_id: itemId, movement_type: 'صادر',
-      quantity: qty, movement_date: date,
-      note: `تحويل إلى ${allSites.find(s=>s.id===toId)?.name||''} — ${note}`,
-      created_by: USER_ID, direction: 'تحويل',
-      from_site_id: fromId, to_site_id: toId
-    }]);
-    // وارد إلى الوجهة
-    await POST('/rest/v1/movements', [{
-      site_id: toId, item_id: itemId, movement_type: 'وارد',
-      quantity: qty, movement_date: date,
-      note: `تحويل من ${allSites.find(s=>s.id===fromId)?.name||''} — ${note}`,
-      created_by: USER_ID, direction: 'تحويل',
-      from_site_id: fromId, to_site_id: toId
-    }]);
-    toast('تم التحويل بنجاح ✅', 'success');
-    ['tr-item','tr-from','tr-to'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('tr-qty').value = '';
-    document.getElementById('tr-note').value = '';
-    loadTransfers();
-    loadDashboard();
-  } catch(e) {
-    toast('خطأ: ' + e.message, 'error');
-  }
-}
-
-async function loadTransfers() {
-  document.getElementById('transfers-wrap').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
-  try {
-    const rows = await GET('/rest/v1/movements?select=*,site:site_id(name),items(name)&direction=eq.تحويل&order=movement_date.desc&limit=100');
-    if (!rows || rows.length === 0) {
-      document.getElementById('transfers-wrap').innerHTML = '<div class="empty-state"><div class="icon">↔️</div><p>لا توجد تحويلات</p></div>';
-      return;
+async function saveSite(){
+  const id=document.getElementById('s-id').value;
+  const name=document.getElementById('s-name').value.trim();
+  const supName=document.getElementById('s-sup-name').value.trim();
+  const supPhone=document.getElementById('s-sup-phone').value.trim();
+  const supEmail=document.getElementById('s-sup-email').value.trim();
+  const supPass=document.getElementById('s-sup-pass').value.trim();
+  const mapsUrl=document.getElementById('s-maps').value.trim();
+  const lat=document.getElementById('s-lat').value;
+  const lng=document.getElementById('s-lng').value;
+  if(!name){toast('أدخل اسم الموقع','err');return;}
+  const body={name,supervisor_name:supName||null,supervisor_phone:supPhone||null,supervisor_email:supEmail||null,maps_url:mapsUrl||null,lat:lat||null,lng:lng||null};
+  try{
+    if(id){
+      await PATCH(`/rest/v1/sites?id=eq.${id}`,body);
+      toast('تم تحديث الموقع ✅','ok');
+    }else{
+      await POST('/rest/v1/sites',[body]);
+      toast('تم إضافة الموقع ✅','ok');
     }
-    // دمج كل تحويل (صادر + وارد) في صف واحد
-    const pairs = {};
-    rows.forEach(r => {
-      const key = `${r.movement_date}_${r.item_id}_${r.from_site_id}_${r.to_site_id}`;
-      if (!pairs[key]) pairs[key] = { date: r.movement_date, item: r.items?.name, qty: r.quantity, note: r.note };
-      if (r.movement_type === 'صادر') pairs[key].from = r.site?.name;
-      if (r.movement_type === 'وارد') pairs[key].to = r.site?.name;
-    });
-    let html = `<table><thead><tr><th>التاريخ</th><th>الصنف</th><th>من</th><th>إلى</th><th>الكمية</th><th>ملاحظات</th></tr></thead><tbody>`;
-    Object.values(pairs).forEach(p => {
-      html += `<tr><td>${p.date||'—'}</td><td>${p.item||'—'}</td><td>${p.from||'—'}</td><td>${p.to||'—'}</td><td><strong>${(p.qty||0).toLocaleString('ar')}</strong></td><td style="color:var(--text2);font-size:12px">${p.note||''}</td></tr>`;
-    });
-    html += '</tbody></table>';
-    document.getElementById('transfers-wrap').innerHTML = html;
-  } catch(e) {}
-}
-
-// ===== INVENTORY =====
-let inventoryData = [];
-async function loadInventory() {
-  document.getElementById('inventory-wrap').innerHTML = '<div class="loading"><div class="spinner"></div>جاري التحميل...</div>';
-  try {
-    let path = '/rest/v1/movements?select=site_id,item_id,movement_type,quantity,site:site_id(name),items(name)';
-    const siteId = document.getElementById('inv-site').value;
-    if (siteId) path += `&site_id=eq.${siteId}`;
-
-    const rows = await GET(path) || [];
-
-    // حساب الأرصدة
-    const bal = {};
-    rows.forEach(r => {
-      const key = `${r.site_id}|${r.item_id}`;
-      if (!bal[key]) bal[key] = { site: r.site?.name, item: r.items?.name, qty: 0 };
-      if (r.movement_type === 'وارد' || r.movement_type === 'تسوية') bal[key].qty += (r.quantity||0);
-      else if (r.movement_type === 'صادر') bal[key].qty -= (r.quantity||0);
-      else if (r.movement_type === 'مرتجع') bal[key].qty += (r.quantity||0);
-    });
-
-    inventoryData = Object.values(bal).filter(b => b.qty !== 0).sort((a,b) => b.qty - a.qty);
-    renderInventoryTable(inventoryData);
-  } catch(e) {
-    document.getElementById('inventory-wrap').innerHTML = `<div class="empty-state"><p>خطأ: ${e.message}</p></div>`;
-  }
-}
-
-function renderInventoryTable(data) {
-  if (!data || data.length === 0) {
-    document.getElementById('inventory-wrap').innerHTML = '<div class="empty-state"><div class="icon">📦</div><p>لا توجد بيانات</p></div>';
-    return;
-  }
-  let html = `<table><thead><tr><th>الموقع</th><th>الصنف</th><th>الرصيد</th></tr></thead><tbody>`;
-  data.forEach(r => {
-    const color = r.qty > 0 ? 'var(--green)' : 'var(--red)';
-    html += `<tr><td>${r.site||'—'}</td><td>${r.item||'—'}</td><td style="color:${color};font-weight:700">${r.qty.toLocaleString('ar')}</td></tr>`;
-  });
-  html += '</tbody></table>';
-  document.getElementById('inventory-wrap').innerHTML = html;
-}
-
-function filterInventoryTable() {
-  const q = document.getElementById('inv-search').value.trim().toLowerCase();
-  if (!q) { renderInventoryTable(inventoryData); return; }
-  renderInventoryTable(inventoryData.filter(r => r.item?.toLowerCase().includes(q) || r.site?.toLowerCase().includes(q)));
-}
-
-// ===== CONTRACTORS =====
-async function loadContractorsList() {
-  document.getElementById('contractors-wrap').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
-  await loadContractors();
-  if (!allContractors.length) {
-    document.getElementById('contractors-wrap').innerHTML = '<div class="empty-state"><div class="icon">👷</div><p>لا يوجد مقاولون</p></div>';
-    return;
-  }
-  let html = `<table><thead><tr><th>اسم المقاول</th><th>الموقع</th><th></th></tr></thead><tbody>`;
-  allContractors.forEach(c => {
-    html += `<tr><td>${c.name}</td><td>${c.site?.name||'—'}</td><td><button class="btn btn-danger btn-sm" onclick="deleteContractor('${c.id}')">حذف</button></td></tr>`;
-  });
-  html += '</tbody></table>';
-  document.getElementById('contractors-wrap').innerHTML = html;
-}
-
-async function saveContractor() {
-  const name = document.getElementById('con-name').value.trim();
-  const siteId = document.getElementById('con-site').value;
-  if (!name || !siteId) { toast('أدخل الاسم والموقع', 'error'); return; }
-  try {
-    await POST('/rest/v1/contractors', [{ name, site_id: siteId }]);
-    toast('تم إضافة المقاول ✅', 'success');
-    document.getElementById('con-name').value = '';
-    document.getElementById('con-site').value = '';
-    await loadContractorsList();
-    await loadContractors();
-  } catch(e) { toast('خطأ: ' + e.message, 'error'); }
-}
-
-async function deleteContractor(id) {
-  if (!confirm('حذف هذا المقاول؟')) return;
-  try {
-    await DELETE(`/rest/v1/contractors?id=eq.${id}`);
-    toast('تم الحذف', 'success');
-    await loadContractorsList();
-    await loadContractors();
-  } catch(e) { toast('خطأ: ' + e.message, 'error'); }
-}
-
-// ===== SITES =====
-async function loadSitesList() {
-  document.getElementById('sites-wrap').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
-  await loadSites();
-  if (!allSites.length) {
-    document.getElementById('sites-wrap').innerHTML = '<div class="empty-state"><div class="icon">📍</div><p>لا توجد مواقع</p></div>';
-    return;
-  }
-  let html = `<table><thead><tr><th>اسم الموقع</th></tr></thead><tbody>`;
-  allSites.forEach(s => { html += `<tr><td>${s.name}</td></tr>`; });
-  html += '</tbody></table>';
-  document.getElementById('sites-wrap').innerHTML = html;
-}
-
-async function saveSite() {
-  const name = document.getElementById('site-name').value.trim();
-  if (!name) { toast('أدخل اسم الموقع', 'error'); return; }
-  try {
-    await POST('/rest/v1/sites', [{ name }]);
-    toast('تم إضافة الموقع ✅', 'success');
-    document.getElementById('site-name').value = '';
-    await loadSitesList();
+    // إرسال بيانات المشرف على واتساب
+    if(supPhone&&supPass&&supEmail){
+      const phone='2'+supPhone.replace(/^0/,'');
+      const msg=`مرحباً ${supName||''}،\nتم إنشاء حسابك في منظومة الشدة المعدنية.\n\n🔗 الرابط: https://hassanelkadey015-gif.github.io/scaffold-app/\n📧 الإيميل: ${supEmail}\n🔑 كلمة السر: ${supPass}\n\nإشراف: حسن القاضي`;
+      const waUrl=`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+      if(confirm('هل تريد إرسال بيانات الدخول على واتساب المشرف؟'))window.open(waUrl,'_blank');
+    }
+    clearSiteForm();
     await loadSites();
-    populateSelects();
-  } catch(e) { toast('خطأ: ' + e.message, 'error'); }
+    fillSelects();
+    loadSitesList();
+  }catch(e){toast('خطأ: '+e.message,'err');}
 }
 
-// ===== ITEMS =====
-async function loadItemsList() {
-  document.getElementById('items-wrap').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+function clearSiteForm(){
+  ['s-id','s-name','s-sup-name','s-sup-phone','s-sup-email','s-sup-pass','s-maps','s-lat','s-lng'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+}
+
+async function loadSitesList(){
+  document.getElementById('sites-list-wrap').innerHTML='<div class="loading"><div class="spinner"></div></div>';
+  await loadSites();
+  if(!SITES.length){document.getElementById('sites-list-wrap').innerHTML='<div class="empty"><div class="e-icon">📍</div><p>لا توجد مواقع</p></div>';return;}
+  let h='<table><thead><tr><th>الموقع</th><th>المشرف</th><th>الواتساب</th><th>الموقع الجغرافي</th><th></th></tr></thead><tbody>';
+  SITES.forEach(s=>{
+    const wa=s.supervisor_phone?`<a href="https://wa.me/2${s.supervisor_phone.replace(/^0/,'')}" target="_blank" class="btn btn-wa btn-xs">💬 واتساب</a>`:'—';
+    const map=s.maps_url?`<a href="${s.maps_url}" target="_blank" class="btn btn-blue btn-xs">📍 خريطة</a>`:'—';
+    h+=`<tr>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.supervisor_name||'—'}</td>
+      <td>${wa}</td>
+      <td>${map}</td>
+      <td>
+        <button class="btn btn-ghost btn-xs" onclick="editSite('${s.id}')">✏️</button>
+      </td>
+    </tr>`;
+  });
+  document.getElementById('sites-list-wrap').innerHTML=h+'</tbody></table>';
+}
+
+function editSite(id){
+  const s=SITES.find(x=>x.id===id);if(!s)return;
+  document.getElementById('s-id').value=s.id;
+  document.getElementById('s-name').value=s.name||'';
+  document.getElementById('s-sup-name').value=s.supervisor_name||'';
+  document.getElementById('s-sup-phone').value=s.supervisor_phone||'';
+  document.getElementById('s-sup-email').value=s.supervisor_email||'';
+  document.getElementById('s-sup-pass').value='';
+  document.getElementById('s-maps').value=s.maps_url||'';
+  document.getElementById('s-lat').value=s.lat||'';
+  document.getElementById('s-lng').value=s.lng||'';
+  window.scrollTo(0,0);
+}
+
+// ══════════════ CONTRACTORS ══════════════
+async function saveContractor(){
+  const name=document.getElementById('c-name').value.trim();
+  const siteId=document.getElementById('c-site').value;
+  const phone=document.getElementById('c-phone').value.trim();
+  if(!name||!siteId){toast('أدخل الاسم والموقع','err');return;}
+  try{
+    await POST('/rest/v1/contractors',[{name,site_id:siteId,phone:phone||null}]);
+    toast('تم إضافة المقاول ✅','ok');
+    ['c-name','c-phone'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('c-site').value='';
+    await loadContractors();fillSelects();loadContractorsList();
+  }catch(e){toast('خطأ: '+e.message,'err');}
+}
+async function deleteContractor(id){
+  if(!confirm('حذف هذا المقاول؟'))return;
+  try{await DEL(`/rest/v1/contractors?id=eq.${id}`);toast('تم الحذف','ok');await loadContractors();fillSelects();loadContractorsList();}
+  catch(e){toast('خطأ: '+e.message,'err');}
+}
+async function loadContractorsList(){
+  document.getElementById('cons-list-wrap').innerHTML='<div class="loading"><div class="spinner"></div></div>';
+  await loadContractors();
+  if(!CONS.length){document.getElementById('cons-list-wrap').innerHTML='<div class="empty"><div class="e-icon">👷</div><p>لا يوجد مقاولون</p></div>';return;}
+  let h='<table><thead><tr><th>المقاول</th><th>الموقع</th><th>واتساب</th><th></th></tr></thead><tbody>';
+  CONS.forEach(c=>{
+    const wa=c.phone?`<a href="https://wa.me/2${c.phone.replace(/^0/,'')}" target="_blank" class="btn btn-wa btn-xs">💬</a>`:'—';
+    h+=`<tr><td><strong>${c.name}</strong></td><td>${c.site?.name||'—'}</td><td>${wa}</td><td><button class="btn btn-danger btn-xs" onclick="deleteContractor('${c.id}')">حذف</button></td></tr>`;
+  });
+  document.getElementById('cons-list-wrap').innerHTML=h+'</tbody></table>';
+}
+
+// ══════════════ ITEMS ══════════════
+async function saveItem(){
+  const name=document.getElementById('it-name').value.trim();
+  const unit=document.getElementById('it-unit').value.trim();
+  if(!name){toast('أدخل اسم الصنف','err');return;}
+  try{
+    await POST('/rest/v1/items',[{name,unit:unit||null}]);
+    toast('تم إضافة الصنف ✅','ok');
+    ['it-name','it-unit'].forEach(id=>document.getElementById(id).value='');
+    await loadItems();fillSelects();loadItemsList();
+  }catch(e){toast('خطأ: '+e.message,'err');}
+}
+async function loadItemsList(){
+  document.getElementById('items-list-wrap').innerHTML='<div class="loading"><div class="spinner"></div></div>';
   await loadItems();
-  if (!allItems.length) {
-    document.getElementById('items-wrap').innerHTML = '<div class="empty-state"><div class="icon">🔩</div><p>لا توجد أصناف</p></div>';
-    return;
-  }
-  let html = `<table><thead><tr><th>اسم الصنف</th></tr></thead><tbody>`;
-  allItems.forEach(i => { html += `<tr><td>${i.name}</td></tr>`; });
-  html += '</tbody></table>';
-  document.getElementById('items-wrap').innerHTML = html;
+  if(!ITEMS.length){document.getElementById('items-list-wrap').innerHTML='<div class="empty"><div class="e-icon">🔩</div><p>لا توجد أصناف</p></div>';return;}
+  let h='<table><thead><tr><th>الصنف</th><th>الوحدة</th></tr></thead><tbody>';
+  ITEMS.forEach(i=>{h+=`<tr><td>${i.name}</td><td>${i.unit||'—'}</td></tr>`;});
+  document.getElementById('items-list-wrap').innerHTML=h+'</tbody></table>';
 }
 
-async function saveItem() {
-  const name = document.getElementById('item-name').value.trim();
-  if (!name) { toast('أدخل اسم الصنف', 'error'); return; }
-  try {
-    await POST('/rest/v1/items', [{ name }]);
-    toast('تم إضافة الصنف ✅', 'success');
-    document.getElementById('item-name').value = '';
-    await loadItemsList();
-    await loadItems();
-    populateSelects();
-  } catch(e) { toast('خطأ: ' + e.message, 'error'); }
-}
-
-// ===== NAVIGATION =====
-function showPage(name) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+// ══════════════ NAVIGATION ══════════════
+function go(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById(`page-${name}`)?.classList.add('active');
-  document.getElementById(`nav-${name}`)?.classList.add('active');
-
-  // تحميل البيانات عند فتح الصفحة
-  if (name === 'movements') loadMovements();
-  else if (name === 'inventory') loadInventory();
-  else if (name === 'contractors') loadContractorsList();
-  else if (name === 'sites') loadSitesList();
-  else if (name === 'items') loadItemsList();
-  else if (name === 'transfer') loadTransfers();
+  document.getElementById(`n-${name}`)?.classList.add('active');
+  if(name==='mv-log')loadLog();
+  else if(name==='inventory')loadInventory();
+  else if(name==='contractors-bal')loadContractorsBal();
+  else if(name==='sites-mgmt'){loadSitesList();}
+  else if(name==='contractors-mgmt')loadContractorsList();
+  else if(name==='items-mgmt')loadItemsList();
+  else if(name==='mv-transfer')loadTransfersLog();
 }
 
-// ===== TOAST =====
-function toast(msg, type='success') {
-  const c = document.getElementById('toast');
-  const el = document.createElement('div');
-  el.className = `toast-item ${type}`;
-  el.textContent = (type==='success'?'✅ ':'❌ ') + msg;
+// ══════════════ TOAST ══════════════
+function toast(msg,type='ok'){
+  const c=document.getElementById('toast');
+  const el=document.createElement('div');
+  el.className=`toast-item ${type}`;
+  el.textContent=(type==='ok'?'✅ ':'❌ ')+msg;
   c.appendChild(el);
-  setTimeout(() => el.remove(), 3500);
+  setTimeout(()=>el.remove(),3500);
 }
 
-// ===== START =====
+// ══════════════ UTILS ══════════════
+function resetForm(prefix){
+  ['date','site','item','type','contractor','qty','note'].forEach(f=>{
+    const el=document.getElementById(`${prefix}-${f}`);
+    if(!el)return;
+    el.tagName==='SELECT'?el.value='':el.value='';
+  });
+  setDates();
+}
+
+// ══════════════ START ══════════════
 checkSession();
 </script>
 </body>
