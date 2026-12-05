@@ -2,8 +2,20 @@
 <html dir="rtl" lang="ar">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>منظومة الشدة المعدنية — حسن القاضي | v1.2.6</title>
+<!-- PWA -->
+<meta name="application-name" content="منظومة الشدة">
+<meta name="description" content="منظومة إدارة الشدة المعدنية والسقالات — حسن شريف القاضي">
+<meta name="theme-color" content="#0d1b2a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الشدة المعدنية">
+<link rel="manifest" href="manifest.json">
+<!-- iOS icons (inline SVG data URIs) -->
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <style>
 /* ══════════════ THEME TOKENS ══════════════ */
@@ -412,14 +424,51 @@ tr:hover td{background:rgba(255,255,255,.02);}
 .modal h3{font-size:18px;font-weight:900;color:var(--amber);margin-bottom:20px;display:flex;align-items:center;gap:8px;}
 .modal-actions{margin-top:20px;display:flex;gap:10px;justify-content:flex-end;}
 
-/* RESPONSIVE */
+/* ══════════ MOBILE NAV ══════════ */
+#mob-nav{display:none;}
 @media(max-width:768px){
   #sidebar{display:none;}
-  #main{padding:16px;}
+  #main{padding:12px;padding-bottom:80px;}
   .kpi-grid{grid-template-columns:1fr 1fr;}
-  .dash-hero .hero-stats{flex-wrap:wrap;gap:16px;}
+  .dash-hero .hero-stats{flex-wrap:wrap;gap:12px;}
   .topbar-info{display:none;}
-  #topbar{padding:0 12px;}
+  #topbar{padding:0 10px;height:54px;}
+  #layout{min-height:calc(100vh - 54px);}
+  .login-box{width:calc(100vw - 32px);padding:32px 24px;}
+  .topbar-logo h1{font-size:13px;}
+  .topbar-logo .ico{font-size:20px;}
+  /* mobile bottom nav */
+  #mob-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;z-index:200;
+    background:var(--top-bg,rgba(10,22,40,.98));
+    border-top:1px solid var(--top-border,rgba(240,165,0,.2));
+    backdrop-filter:blur(20px);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .mob-nav-btn{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;padding:8px 4px;cursor:pointer;border:none;background:none;
+    color:var(--text3);font-family:'Cairo',sans-serif;font-size:9px;
+    transition:color .2s;
+  }
+  .mob-nav-btn .ico{font-size:20px;}
+  .mob-nav-btn.active{color:var(--amber);}
+  .mob-nav-btn:active{opacity:.7;}
+  /* cards full width on mobile */
+  .card{margin-bottom:12px;}
+  .form-row{flex-direction:column;}
+  .form-row .form-group{width:100%!important;}
+  /* table scroll on mobile */
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  /* KPI 2 col */
+  .kpi-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .kpi-card{padding:14px 12px;}
+  .kpi-val{font-size:22px;}
+  /* hide less important topbar elements */
+  .user-name{display:none;}
+  /* splash mobile */
+  .splash-title{font-size:20px;}
+  .splash-icon{font-size:56px;}
 }
 </style>
 </head>
@@ -1649,6 +1698,62 @@ function togglePass(){
   else{inp.type='password';btn.textContent='👁️';}
 }
 
+
+// ══════════════ SERVICE WORKER REGISTER ══════════════
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ══════════════ PWA INSTALL ══════════════
+let _deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  _deferredInstall=e;
+  const btn=document.getElementById('pwa-install-btn');
+  if(btn) btn.style.display='flex';
+});
+window.addEventListener('appinstalled',()=>{
+  const btn=document.getElementById('pwa-install-btn');
+  if(btn) btn.style.display='none';
+  _deferredInstall=null;
+});
+function triggerInstall(){
+  if(_deferredInstall){
+    _deferredInstall.prompt();
+    _deferredInstall.userChoice.then(()=>{_deferredInstall=null;});
+  }
+}
+</script>
+
+<!-- ══════════ MOBILE BOTTOM NAV ══════════ -->
+<div id="mob-nav">
+  <button class="mob-nav-btn active" onclick="go('dash');setMobNav(this)" id="mn-dash">
+    <span class="ico">📊</span><span>الرئيسية</span>
+  </button>
+  <button class="mob-nav-btn" onclick="go('mv-main');setMobNav(this)" id="mn-main">
+    <span class="ico">🏭</span><span>المخزن</span>
+  </button>
+  <button class="mob-nav-btn" onclick="go('mv-internal');setMobNav(this)" id="mn-int">
+    <span class="ico">👷</span><span>مقاول</span>
+  </button>
+  <button class="mob-nav-btn" onclick="go('mv-log');setMobNav(this)" id="mn-log">
+    <span class="ico">🔄</span><span>السجل</span>
+  </button>
+  <button class="mob-nav-btn" onclick="go('report');setMobNav(this)" id="mn-rep">
+    <span class="ico">📋</span><span>تقارير</span>
+  </button>
+</div>
+
+<!-- ══════════ PWA INSTALL BUTTON ══════════ -->
+<button id="pwa-install-btn" onclick="triggerInstall()" style="display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:300;background:linear-gradient(135deg,var(--amber),var(--accent2,#e09400));color:var(--navy);border:none;border-radius:50px;padding:12px 28px;font-family:'Cairo',sans-serif;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 4px 20px rgba(240,165,0,.4);align-items:center;gap:8px;">
+  <span>📲</span> تثبيت التطبيق
+</button>
+
+<script>
+function setMobNav(el){
+  document.querySelectorAll('.mob-nav-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
 </script>
 </body>
 </html>
