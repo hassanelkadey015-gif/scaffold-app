@@ -791,6 +791,8 @@ async function boot(profile){
   await Promise.all([loadSites(),loadItems(),loadContractors()]);
   fillSelects();
   setDates();
+  // supervisor: auto-load contractors for their site
+  if(ROLE!=='admin'&&SITE_ID){await loadSiteContractors('mi');}
   await loadDash();
 }
 
