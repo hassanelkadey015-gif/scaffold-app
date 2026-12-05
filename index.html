@@ -6,7 +6,8 @@
 <title>منظومة الشدة المعدنية — حسن القاضي | v1.2.6</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <style>
-:root{
+/* ══════════════ THEME TOKENS ══════════════ */
+:root,[data-theme="dark"]{
   --navy:#0d1b2a;--navy2:#1a2d42;--navy3:#243550;--navy4:#2e3f60;
   --amber:#f0a500;--amber2:#ffc53d;--amber3:#ffda85;
   --rust:#e05c2a;--green:#27ae60;--green2:#2ecc71;
@@ -19,26 +20,86 @@
   --radius:12px;--radius2:8px;
   --shadow:0 8px 32px rgba(0,0,0,.4);
   --shadow2:0 2px 12px rgba(0,0,0,.3);
+  --accent:var(--amber);--accent2:var(--amber2);
+  --bg-grad:linear-gradient(135deg,#0a1628 0%,#0d1b2a 40%,#0f2235 70%,#0a1628 100%);
+  --top-bg:rgba(10,22,40,.95);--top-border:rgba(240,165,0,.2);
+  --sidebar-bg:rgba(13,27,42,.95);--sidebar-border:rgba(240,165,0,.15);
+  --grid-color:rgba(240,165,0,.03);--radial1:rgba(240,165,0,.06);--radial2:rgba(224,92,42,.05);
+}
+[data-theme="light"]{
+  --navy:#f0f4f8;--navy2:#e1eaf3;--navy3:#d0dce9;--navy4:#bccbdb;
+  --amber:#c47800;--amber2:#e08c00;--amber3:#f0a500;
+  --rust:#c0400a;--green:#1a7a3d;--green2:#22a855;
+  --red:#a0271e;--red2:#c93228;--blue:#1a5c8a;--blue2:#1e72aa;
+  --purple:#6b2e8a;--teal:#0d7060;
+  --text:#1a2a3a;--text2:#3a5570;--text3:#6a8aaa;
+  --border:rgba(0,0,0,.1);--border2:rgba(0,0,0,.2);
+  --card:rgba(240,247,255,.85);--card2:rgba(230,240,252,.9);
+  --glass:rgba(0,0,0,.03);
+  --radius:12px;--radius2:8px;
+  --shadow:0 8px 32px rgba(0,0,0,.12);--shadow2:0 2px 12px rgba(0,0,0,.08);
+  --accent:#c47800;--accent2:#e08c00;
+  --bg-grad:linear-gradient(135deg,#ddeaf7 0%,#eaf2fb 40%,#f0f6ff 70%,#ddeaf7 100%);
+  --top-bg:rgba(240,247,255,.97);--top-border:rgba(196,120,0,.25);
+  --sidebar-bg:rgba(230,240,252,.97);--sidebar-border:rgba(196,120,0,.2);
+  --grid-color:rgba(196,120,0,.04);--radial1:rgba(196,120,0,.07);--radial2:rgba(192,64,10,.05);
+}
+[data-theme="red"]{
+  --navy:#1f0a0a;--navy2:#2d1010;--navy3:#3d1515;--navy4:#4f1a1a;
+  --amber:#ff6b4a;--amber2:#ff8c70;--amber3:#ffb0a0;
+  --rust:#ff3d00;--green:#27ae60;--green2:#2ecc71;
+  --red:#ff1a1a;--red2:#ff4444;--blue:#2980b9;--blue2:#3498db;
+  --purple:#c0392b;--teal:#e74c3c;
+  --text:#f5e8e8;--text2:#c09090;--text3:#8a5a5a;
+  --border:rgba(255,80,80,.1);--border2:rgba(255,80,80,.2);
+  --card:rgba(45,16,16,.8);--card2:rgba(31,10,10,.9);
+  --glass:rgba(255,80,80,.04);
+  --radius:12px;--radius2:8px;
+  --shadow:0 8px 32px rgba(0,0,0,.5);--shadow2:0 2px 12px rgba(0,0,0,.35);
+  --accent:#ff6b4a;--accent2:#ff8c70;
+  --bg-grad:linear-gradient(135deg,#180808 0%,#1f0a0a 40%,#280d0d 70%,#180808 100%);
+  --top-bg:rgba(16,6,6,.95);--top-border:rgba(255,80,80,.25);
+  --sidebar-bg:rgba(20,8,8,.95);--sidebar-border:rgba(255,80,80,.18);
+  --grid-color:rgba(255,80,80,.03);--radial1:rgba(255,80,80,.07);--radial2:rgba(255,60,0,.05);
+}
+[data-theme="green"]{
+  --navy:#081f10;--navy2:#0f2d18;--navy3:#153d20;--navy4:#1a4f28;
+  --amber:#3dff8c;--amber2:#60ff9a;--amber3:#90ffb8;
+  --rust:#00cc44;--green:#22ff66;--green2:#44ffaa;
+  --red:#c0392b;--red2:#e74c3c;--blue:#2980b9;--blue2:#3498db;
+  --purple:#27ae60;--teal:#1abc9c;
+  --text:#e8f5ec;--text2:#80c090;--text3:#508a60;
+  --border:rgba(50,200,80,.1);--border2:rgba(50,200,80,.2);
+  --card:rgba(15,45,24,.8);--card2:rgba(8,31,16,.9);
+  --glass:rgba(50,200,80,.04);
+  --radius:12px;--radius2:8px;
+  --shadow:0 8px 32px rgba(0,0,0,.5);--shadow2:0 2px 12px rgba(0,0,0,.35);
+  --accent:#3dff8c;--accent2:#60ff9a;
+  --bg-grad:linear-gradient(135deg,#060f08 0%,#081f10 40%,#0a2812 70%,#060f08 100%);
+  --top-bg:rgba(5,14,8,.95);--top-border:rgba(50,200,80,.25);
+  --sidebar-bg:rgba(7,18,10,.95);--sidebar-border:rgba(50,200,80,.18);
+  --grid-color:rgba(50,200,80,.03);--radial1:rgba(50,200,80,.07);--radial2:rgba(0,180,60,.05);
 }
 *{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'Cairo',sans-serif;background:var(--navy);color:var(--text);direction:rtl;min-height:100vh;overflow-x:hidden;}
+body{font-family:'Cairo',sans-serif;background:var(--navy);color:var(--text);direction:rtl;min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s;}
 
 /* ═══════════════ SCAFFOLD BG ═══════════════ */
 .scaffold-bg{
   position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
-  background:linear-gradient(135deg,#0a1628 0%,#0d1b2a 40%,#0f2235 70%,#0a1628 100%);
+  background:var(--bg-grad,linear-gradient(135deg,#0a1628 0%,#0d1b2a 40%,#0f2235 70%,#0a1628 100%));
+  transition:background .4s;
 }
 .scaffold-bg::before{
   content:'';position:absolute;inset:0;
   background-image:
-    repeating-linear-gradient(0deg,transparent,transparent 48px,rgba(240,165,0,.03) 48px,rgba(240,165,0,.03) 50px),
-    repeating-linear-gradient(90deg,transparent,transparent 48px,rgba(240,165,0,.03) 48px,rgba(240,165,0,.03) 50px);
+    repeating-linear-gradient(0deg,transparent,transparent 48px,var(--grid-color,rgba(240,165,0,.03)) 48px,var(--grid-color,rgba(240,165,0,.03)) 50px),
+    repeating-linear-gradient(90deg,transparent,transparent 48px,var(--grid-color,rgba(240,165,0,.03)) 48px,var(--grid-color,rgba(240,165,0,.03)) 50px);
 }
 .scaffold-bg::after{
   content:'';position:absolute;inset:0;
   background:
-    radial-gradient(ellipse 60% 40% at 20% 20%,rgba(240,165,0,.06) 0%,transparent 60%),
-    radial-gradient(ellipse 50% 50% at 80% 80%,rgba(224,92,42,.05) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 40% at 20% 20%,var(--radial1,rgba(240,165,0,.06)) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 50% at 80% 80%,var(--radial2,rgba(224,92,42,.05)) 0%,transparent 60%),
     radial-gradient(ellipse 40% 60% at 50% 50%,rgba(41,128,185,.04) 0%,transparent 70%);
 }
 
@@ -92,36 +153,73 @@ body{font-family:'Cairo',sans-serif;background:var(--navy);color:var(--text);dir
 
 /* TOPBAR */
 #topbar{
-  background:rgba(10,22,40,.95);border-bottom:1px solid rgba(240,165,0,.2);
-  padding:0 24px;display:flex;align-items:center;justify-content:space-between;
-  height:60px;position:sticky;top:0;z-index:100;
+  background:var(--top-bg,rgba(10,22,40,.95));border-bottom:1px solid var(--top-border,rgba(240,165,0,.2));
+  padding:0 20px;display:flex;align-items:center;justify-content:space-between;
+  height:62px;position:sticky;top:0;z-index:100;
   backdrop-filter:blur(20px);box-shadow:0 2px 20px rgba(0,0,0,.5);
+  transition:background .3s,border-color .3s;
 }
 .topbar-logo{display:flex;align-items:center;gap:12px;}
 .topbar-logo .ico{font-size:24px;filter:drop-shadow(0 0 8px rgba(240,165,0,.6));}
-.topbar-logo h1{font-size:16px;font-weight:900;color:var(--amber);letter-spacing:-.3px;}
-.topbar-logo span{font-size:11px;color:var(--text3);margin-top:1px;display:block;}
+.topbar-logo h1{font-size:15px;font-weight:900;color:var(--amber);letter-spacing:-.3px;}
+.topbar-logo span{font-size:10px;color:var(--text3);margin-top:1px;display:block;}
+/* topbar middle info */
+.topbar-info{display:flex;align-items:center;gap:16px;flex:1;justify-content:center;}
+.tb-info-item{display:flex;flex-direction:column;align-items:center;gap:1px;}
+.tb-info-label{font-size:9px;color:var(--text3);font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+.tb-info-value{font-size:12px;color:var(--text2);font-weight:700;}
+.tb-info-sep{width:1px;height:28px;background:var(--border2);opacity:.5;}
+/* topbar theme swatches */
+.theme-switcher{display:flex;align-items:center;gap:5px;margin-left:4px;}
+.theme-btn{
+  width:22px;height:22px;border-radius:50%;border:2px solid transparent;
+  cursor:pointer;transition:all .2s;padding:0;position:relative;outline:none;
+}
+.theme-btn:hover{transform:scale(1.2);}
+.theme-btn.active{border-color:var(--text);box-shadow:0 0 0 2px rgba(255,255,255,.2);}
+.theme-btn[data-t="dark"]{background:linear-gradient(135deg,#0d1b2a,#2e3f60);}
+.theme-btn[data-t="light"]{background:linear-gradient(135deg,#ddeaf7,#bccbdb);}
+.theme-btn[data-t="red"]{background:linear-gradient(135deg,#1f0a0a,#4f1a1a);}
+.theme-btn[data-t="green"]{background:linear-gradient(135deg,#081f10,#1a4f28);}
 .topbar-user{display:flex;align-items:center;gap:10px;}
 .user-name{font-size:13px;color:var(--text2);}
 .role-badge{
   padding:3px 12px;border-radius:20px;font-size:11px;font-weight:900;
-  background:linear-gradient(135deg,var(--amber),#e09400);color:var(--navy);
+  background:linear-gradient(135deg,var(--amber),var(--accent2,#e09400));color:var(--navy);
 }
 .btn-logout{
-  background:transparent;border:1px solid rgba(255,255,255,.1);color:var(--text3);
+  background:transparent;border:1px solid var(--border2);color:var(--text3);
   padding:6px 14px;border-radius:8px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:12px;
   transition:all .2s;
 }
 .btn-logout:hover{border-color:var(--red2);color:var(--red2);}
+/* splash screen */
+#splash{
+  position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#060e1a 0%,#0a1628 50%,#060e1a 100%);
+  transition:opacity .5s ease,visibility .5s ease;
+}
+#splash.hiding{opacity:0;visibility:hidden;}
+.splash-icon{font-size:72px;margin-bottom:20px;animation:splashPulse 1.5s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(240,165,0,.5));}
+@keyframes splashPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+.splash-title{font-size:26px;font-weight:900;color:#f0a500;letter-spacing:-.5px;margin-bottom:4px;}
+.splash-sub{font-size:13px;color:#5a7a9a;margin-bottom:36px;}
+.splash-ver{font-size:11px;color:#3a5570;margin-bottom:40px;}
+.splash-bar-wrap{width:220px;height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;}
+.splash-bar{height:100%;width:0%;background:linear-gradient(90deg,#f0a500,#ffc53d);border-radius:2px;transition:width .05s linear;}
+.splash-info{margin-top:20px;font-size:11px;color:#3a5570;text-align:center;}
+/* body transition for theme change */
+body{transition:background .3s;}
 
 /* LAYOUT */
-#layout{display:flex;min-height:calc(100vh - 60px);}
+#layout{display:flex;min-height:calc(100vh - 62px);}
 
 /* SIDEBAR */
 #sidebar{
-  width:220px;background:rgba(10,18,32,.95);border-left:1px solid var(--border);
-  padding:12px 0;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);
-  overflow-y:auto;backdrop-filter:blur(20px);
+  width:220px;background:var(--sidebar-bg,rgba(10,18,32,.95));border-left:1px solid var(--sidebar-border,var(--border));
+  padding:12px 0;flex-shrink:0;position:sticky;top:62px;height:calc(100vh - 62px);
+  overflow-y:auto;backdrop-filter:blur(20px);transition:background .3s,border-color .3s;
 }
 #sidebar::-webkit-scrollbar{width:3px;}
 #sidebar::-webkit-scrollbar-track{background:transparent;}
@@ -320,6 +418,8 @@ tr:hover td{background:rgba(255,255,255,.02);}
   #main{padding:16px;}
   .kpi-grid{grid-template-columns:1fr 1fr;}
   .dash-hero .hero-stats{flex-wrap:wrap;gap:16px;}
+  .topbar-info{display:none;}
+  #topbar{padding:0 12px;}
 }
 </style>
 </head>
@@ -352,6 +452,16 @@ tr:hover td{background:rgba(255,255,255,.02);}
   </div>
 </div>
 
+<!-- ══════════ SPLASH ══════════ -->
+<div id="splash">
+  <div class="splash-icon">🏗️</div>
+  <div class="splash-title">منظومة الشدة المعدنية</div>
+  <div class="splash-sub">حسن شريف القاضي</div>
+  <div class="splash-ver">الإصدار v1.2.6</div>
+  <div class="splash-bar-wrap"><div class="splash-bar" id="splash-bar"></div></div>
+  <div class="splash-info" id="splash-info">جارِ التحميل...</div>
+</div>
+
 <!-- ══════════ APP ══════════ -->
 <div id="app">
   <!-- Topbar -->
@@ -359,6 +469,29 @@ tr:hover td{background:rgba(255,255,255,.02);}
     <div class="topbar-logo">
       <span class="ico">🏗️</span>
       <div><h1>منظومة الشدة المعدنية</h1><span id="site-label">حسن شريف القاضي</span></div>
+    </div>
+    <div class="topbar-info">
+      <div class="tb-info-item">
+        <span class="tb-info-label">الحساب</span>
+        <span class="tb-info-value" id="tb-account">—</span>
+      </div>
+      <div class="tb-info-sep"></div>
+      <div class="tb-info-item">
+        <span class="tb-info-label">الإصدار</span>
+        <span class="tb-info-value" style="color:var(--amber)">v1.2.6</span>
+      </div>
+      <div class="tb-info-sep"></div>
+      <div class="tb-info-item">
+        <span class="tb-info-label">التاريخ</span>
+        <span class="tb-info-value" id="tb-date">—</span>
+      </div>
+      <div class="tb-info-sep"></div>
+      <div class="theme-switcher">
+        <button class="theme-btn active" data-t="dark" onclick="setTheme('dark')" title="داكن"></button>
+        <button class="theme-btn" data-t="light" onclick="setTheme('light')" title="فاتح"></button>
+        <button class="theme-btn" data-t="red" onclick="setTheme('red')" title="أحمر"></button>
+        <button class="theme-btn" data-t="green" onclick="setTheme('green')" title="أخضر"></button>
+      </div>
     </div>
     <div class="topbar-user">
       <span class="user-name" id="u-name"></span>
@@ -686,9 +819,66 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://blmrtbtrrvhvmkyehzgt.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsbXJ0YnRycnZodm1reWVoemd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjUzNTksImV4cCI6MjExMjA0MTM1OX0.TUpHJWNmlkYoG6nZeGKuU0kjuE3eyEBioQ7wwAx0j6c';
+const APP_VER = 'v1.2.6';
 
 let TOKEN=null, UID=null, ROLE='admin', SITE_ID=null;
 let SITES=[], ITEMS=[], CONS=[];
+
+// ══════════════ THEME ══════════════
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  localStorage.setItem('sc_theme',t);
+  document.querySelectorAll('.theme-btn').forEach(b=>{
+    b.classList.toggle('active',b.dataset.t===t);
+  });
+}
+(function initTheme(){
+  const saved=localStorage.getItem('sc_theme')||'dark';
+  document.documentElement.setAttribute('data-theme',saved);
+  // mark active button after DOM ready
+  document.addEventListener('DOMContentLoaded',()=>{
+    document.querySelectorAll('.theme-btn').forEach(b=>{
+      b.classList.toggle('active',b.dataset.t===saved);
+    });
+  });
+})();
+
+// ══════════════ TOPBAR DATE ══════════════
+function updateTopbarDate(){
+  const now=new Date();
+  const el=document.getElementById('tb-date');
+  if(el) el.textContent=now.toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+
+// ══════════════ SPLASH ══════════════
+let _splashDone=false;
+function runSplash(onDone){
+  const bar=document.getElementById('splash-bar');
+  const info=document.getElementById('splash-info');
+  const splash=document.getElementById('splash');
+  const steps=[
+    {pct:20,msg:'جارِ التحقق من الجلسة...'},
+    {pct:45,msg:'جارِ تحميل البيانات...'},
+    {pct:70,msg:'جارِ تهيئة الواجهة...'},
+    {pct:90,msg:'اكتمل التحميل!'},
+    {pct:100,msg:'مرحباً!'},
+  ];
+  let i=0;
+  function step(){
+    if(i>=steps.length){
+      setTimeout(()=>{
+        splash.classList.add('hiding');
+        setTimeout(()=>{splash.style.display='none';if(onDone)onDone();},500);
+      },200);
+      return;
+    }
+    const s=steps[i++];
+    if(bar) bar.style.width=s.pct+'%';
+    if(info) info.textContent=s.msg;
+    setTimeout(step,350);
+  }
+  step();
+}
 
 // ══════════════ HTTP ══════════════
 async function api(method,path,body){
@@ -749,13 +939,17 @@ function doLogout(){
 }
 
 async function checkSession(){
+  // hide login until splash done; show it if no valid session
+  document.getElementById('login-screen').style.display='none';
   try{
     const s=JSON.parse(localStorage.getItem('sc_session')||'null');
     if(s&&s.exp>Date.now()){
       UID=s.uid;ROLE=s.role||'admin';SITE_ID=s.site_id||null;
       await boot({id:s.uid,role:s.role,site_id:s.site_id,full_name:s.name,email:s.email});
+      return;
     }
   }catch(e){}
+  document.getElementById('login-screen').style.display='flex';
 }
 
 // ══════════════ BOOT ══════════════
@@ -775,7 +969,12 @@ async function boot(profile){
   if(profile){ROLE=profile.role||'admin';SITE_ID=profile.site_id||null;}
 
   document.getElementById('u-role').textContent=ROLE==='admin'?'أدمن':'مشرف';
-  document.getElementById('u-name').textContent=profile?.full_name||'حسن القاضي';
+  const fullName=profile?.full_name||'حسن القاضي';
+  document.getElementById('u-name').textContent=fullName;
+  // populate topbar account
+  const tbAcc=document.getElementById('tb-account');
+  if(tbAcc) tbAcc.textContent=fullName;
+  updateTopbarDate();
 
   if(ROLE!=='admin'){
     document.getElementById('adm-sec').style.display='none';
@@ -1318,7 +1517,9 @@ function resetForm(prefix){
 }
 
 // ══════════════ START ══════════════
-checkSession();
+// Run splash then session check
+runSplash(()=>checkSession());
+updateTopbarDate();
 
 // ══════════════ USERS MANAGEMENT ══════════════
 function toggleUserSiteField(){
