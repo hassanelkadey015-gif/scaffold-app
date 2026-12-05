@@ -603,7 +603,7 @@ async function loadItems() {
   allItems = allItems.filter(i => i.name !== 'الإجمالي العام');
 }
 async function loadContractors() {
-  allContractors = await GET('/rest/v1/contractors?select=*,sites(name)&order=name') || [];
+  allContractors = await GET('/rest/v1/contractors?select=*,site:site_id(name)&order=name') || [];
 }
 
 function populateSelects() {
@@ -648,7 +648,7 @@ function setToday() {
 async function loadDashboard() {
   try {
     const [movements, sites, items] = await Promise.all([
-      GET('/rest/v1/movements?select=*,sites(name),items(name),contractors(name)&order=created_at.desc&limit=50'),
+      GET('/rest/v1/movements?select=*,site:site_id(name),items(name),contractors(name)&order=created_at.desc&limit=50'),
       GET('/rest/v1/sites?select=id'),
       GET('/rest/v1/items?select=id')
     ]);
@@ -669,7 +669,7 @@ async function loadDashboard() {
 async function loadMovements() {
   document.getElementById('movements-wrap').innerHTML = '<div class="loading"><div class="spinner"></div>جاري التحميل...</div>';
   try {
-    let path = '/rest/v1/movements?select=*,sites(name),items(name),contractors(name)&order=movement_date.desc,created_at.desc&limit=200';
+    let path = '/rest/v1/movements?select=*,site:site_id(name),items(name),contractors(name)&order=movement_date.desc,created_at.desc&limit=200';
     const site = document.getElementById('filter-site').value;
     const type = document.getElementById('filter-type').value;
     const item = document.getElementById('filter-item').value;
@@ -700,7 +700,7 @@ function renderMovementsTable(rows, containerId) {
   </tr></thead><tbody>`;
   rows.forEach(r => {
     const date = r.movement_date || r.created_at?.split('T')[0] || '—';
-    const site = r.sites?.name || '—';
+    const site = r.site?.name || '—';
     const item = r.items?.name || '—';
     const type = r.movement_type || '—';
     const con  = r.contractors?.name || '';
@@ -828,7 +828,7 @@ async function saveTransfer() {
 async function loadTransfers() {
   document.getElementById('transfers-wrap').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
   try {
-    const rows = await GET('/rest/v1/movements?select=*,sites(name),items(name)&direction=eq.تحويل&order=movement_date.desc&limit=100');
+    const rows = await GET('/rest/v1/movements?select=*,site:site_id(name),items(name)&direction=eq.تحويل&order=movement_date.desc&limit=100');
     if (!rows || rows.length === 0) {
       document.getElementById('transfers-wrap').innerHTML = '<div class="empty-state"><div class="icon">↔️</div><p>لا توجد تحويلات</p></div>';
       return;
@@ -838,8 +838,8 @@ async function loadTransfers() {
     rows.forEach(r => {
       const key = `${r.movement_date}_${r.item_id}_${r.from_site_id}_${r.to_site_id}`;
       if (!pairs[key]) pairs[key] = { date: r.movement_date, item: r.items?.name, qty: r.quantity, note: r.note };
-      if (r.movement_type === 'صادر') pairs[key].from = r.sites?.name;
-      if (r.movement_type === 'وارد') pairs[key].to = r.sites?.name;
+      if (r.movement_type === 'صادر') pairs[key].from = r.site?.name;
+      if (r.movement_type === 'وارد') pairs[key].to = r.site?.name;
     });
     let html = `<table><thead><tr><th>التاريخ</th><th>الصنف</th><th>من</th><th>إلى</th><th>الكمية</th><th>ملاحظات</th></tr></thead><tbody>`;
     Object.values(pairs).forEach(p => {
@@ -855,7 +855,7 @@ let inventoryData = [];
 async function loadInventory() {
   document.getElementById('inventory-wrap').innerHTML = '<div class="loading"><div class="spinner"></div>جاري التحميل...</div>';
   try {
-    let path = '/rest/v1/movements?select=site_id,item_id,movement_type,quantity,sites(name),items(name)';
+    let path = '/rest/v1/movements?select=site_id,item_id,movement_type,quantity,site:site_id(name),items(name)';
     const siteId = document.getElementById('inv-site').value;
     if (siteId) path += `&site_id=eq.${siteId}`;
 
@@ -865,7 +865,7 @@ async function loadInventory() {
     const bal = {};
     rows.forEach(r => {
       const key = `${r.site_id}|${r.item_id}`;
-      if (!bal[key]) bal[key] = { site: r.sites?.name, item: r.items?.name, qty: 0 };
+      if (!bal[key]) bal[key] = { site: r.site?.name, item: r.items?.name, qty: 0 };
       if (r.movement_type === 'وارد' || r.movement_type === 'تسوية') bal[key].qty += (r.quantity||0);
       else if (r.movement_type === 'صادر') bal[key].qty -= (r.quantity||0);
       else if (r.movement_type === 'مرتجع') bal[key].qty += (r.quantity||0);
@@ -908,7 +908,7 @@ async function loadContractorsList() {
   }
   let html = `<table><thead><tr><th>اسم المقاول</th><th>الموقع</th><th></th></tr></thead><tbody>`;
   allContractors.forEach(c => {
-    html += `<tr><td>${c.name}</td><td>${c.sites?.name||'—'}</td><td><button class="btn btn-danger btn-sm" onclick="deleteContractor('${c.id}')">حذف</button></td></tr>`;
+    html += `<tr><td>${c.name}</td><td>${c.site?.name||'—'}</td><td><button class="btn btn-danger btn-sm" onclick="deleteContractor('${c.id}')">حذف</button></td></tr>`;
   });
   html += '</tbody></table>';
   document.getElementById('contractors-wrap').innerHTML = html;
