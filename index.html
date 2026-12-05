@@ -594,7 +594,8 @@ insert into items (name, category) values
 ('عصفورة زرجينة','زرجينة'),('بلتة زرجينة','زرجينة')
 on conflict (name) do nothing;`;
 
-let SB_URL = '', SB_KEY = '';
+let SB_URL = 'https://blmrtbtrrvhvmkyehzgt.supabase.co';
+let SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsbXJ0YnRycnZodm1reWVoemd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjUzNTksImV4cCI6MjExMjA0MTM1OX0.TUpHJWNmlkYoG6nZeGKuU0kjuE3eyEBioQ7wwAx0j6c';
 let supabase = null;
 let currentUser = null, currentProfile = null;
 let allMovements = [], allBalances = [], allSites = [], allItems = [];
@@ -605,14 +606,10 @@ let allMovements = [], allBalances = [], allSites = [], allItems = [];
 document.getElementById('sql-box').textContent = SQL_SCHEMA;
 
 window.addEventListener('DOMContentLoaded', () => {
-  SB_URL = localStorage.getItem('sb_url') || '';
-  SB_KEY = localStorage.getItem('sb_key') || '';
-  if (SB_URL && SB_KEY) {
-    initSupabase();
-    checkSession();
-  } else {
-    show('setup-screen');
-  }
+  localStorage.setItem('sb_url', SB_URL);
+  localStorage.setItem('sb_key', SB_KEY);
+  initSupabase();
+  checkSession();
 });
 
 function show(id) {
