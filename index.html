@@ -424,19 +424,95 @@ tr:hover td{background:rgba(255,255,255,.02);}
 .modal h3{font-size:18px;font-weight:900;color:var(--amber);margin-bottom:20px;display:flex;align-items:center;gap:8px;}
 .modal-actions{margin-top:20px;display:flex;gap:10px;justify-content:flex-end;}
 
+/* ══════════ MOBILE CARDS (table → cards) ══════════ */
+.mob-card-list{display:none;}
+.mob-card-item{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px 16px;margin-bottom:10px;
+}
+.mob-card-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;}
+.mob-card-row:last-child{margin-bottom:0;}
+.mob-card-label{font-size:11px;color:var(--text3);font-weight:600;white-space:nowrap;}
+.mob-card-val{font-size:13px;color:var(--text);font-weight:700;text-align:left;}
+.mob-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.mob-card-title{font-size:15px;font-weight:900;color:var(--text);}
+.mob-card-sub{font-size:11px;color:var(--text3);}
+
 /* ══════════ MOBILE NAV ══════════ */
 #mob-nav{display:none;}
+/* mob topbar info strip */
+#mob-info-strip{display:none;}
+
 @media(max-width:768px){
+  /* layout */
   #sidebar{display:none;}
-  #main{padding:12px;padding-bottom:80px;}
-  .kpi-grid{grid-template-columns:1fr 1fr;}
-  .dash-hero .hero-stats{flex-wrap:wrap;gap:12px;}
-  .topbar-info{display:none;}
-  #topbar{padding:0 10px;height:54px;}
+  #main{padding:10px 10px 90px;}
   #layout{min-height:calc(100vh - 54px);}
-  .login-box{width:calc(100vw - 32px);padding:32px 24px;}
+
+  /* topbar */
+  #topbar{padding:0 12px;height:54px;}
+  .topbar-info{display:none!important;}
   .topbar-logo h1{font-size:13px;}
   .topbar-logo .ico{font-size:20px;}
+  .user-name{display:none;}
+  .role-badge{font-size:10px;padding:2px 8px;}
+
+  /* mobile info strip below topbar */
+  #mob-info-strip{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--top-bg,rgba(10,22,40,.97));
+    border-bottom:1px solid var(--border);
+    padding:6px 14px;gap:10px;
+    position:sticky;top:54px;z-index:99;
+    backdrop-filter:blur(20px);
+  }
+  .mob-strip-left{display:flex;align-items:center;gap:12px;}
+  .mob-strip-item{display:flex;flex-direction:column;align-items:flex-start;}
+  .mob-strip-label{font-size:9px;color:var(--text3);font-weight:600;letter-spacing:.4px;}
+  .mob-strip-val{font-size:11px;color:var(--text2);font-weight:800;line-height:1.2;}
+  .mob-strip-ver{font-size:11px;color:var(--amber);font-weight:900;}
+  .mob-theme-row{display:flex;gap:5px;align-items:center;}
+  .mob-theme-row .theme-btn{width:18px;height:18px;}
+
+  /* login */
+  .login-box{width:calc(100vw - 24px);padding:28px 20px;}
+  .login-logo h1{font-size:18px;}
+  .login-logo .icon{font-size:40px;}
+
+  /* cards & forms */
+  .card{margin-bottom:10px;padding:16px;}
+  .card-title{font-size:15px;}
+  .form-row{flex-direction:column;gap:8px;}
+  .form-row .form-group{width:100%!important;min-width:0!important;}
+  .form-group{margin-bottom:8px;}
+  select,input[type="text"],input[type="number"],input[type="date"],textarea{font-size:16px!important;}
+
+  /* KPI grid */
+  .kpi-grid{grid-template-columns:1fr 1fr;gap:8px;}
+  .kpi-card{padding:12px 10px;}
+  .kpi-val{font-size:20px;}
+  .kpi-label{font-size:10px;}
+
+  /* hide desktop tables, show mobile cards */
+  .desk-table{display:none!important;}
+  .mob-card-list{display:block!important;}
+
+  /* hero */
+  .dash-hero .hero-stats{flex-wrap:wrap;gap:10px;}
+  .hero-stat{flex:1;min-width:calc(50% - 10px);}
+
+  /* buttons */
+  .btn{font-size:13px;padding:10px 16px;}
+  .btn-sm{font-size:12px;padding:7px 12px;}
+
+  /* section title */
+  .section-title{font-size:16px;}
+
+  /* splash */
+  .splash-title{font-size:18px;}
+  .splash-icon{font-size:52px;}
+  .splash-sub{font-size:12px;}
+
   /* mobile bottom nav */
   #mob-nav{
     display:flex;position:fixed;bottom:0;left:0;right:0;z-index:200;
@@ -444,31 +520,22 @@ tr:hover td{background:rgba(255,255,255,.02);}
     border-top:1px solid var(--top-border,rgba(240,165,0,.2));
     backdrop-filter:blur(20px);
     padding-bottom:env(safe-area-inset-bottom);
+    box-shadow:0 -4px 20px rgba(0,0,0,.4);
   }
   .mob-nav-btn{
     flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:3px;padding:8px 4px;cursor:pointer;border:none;background:none;
-    color:var(--text3);font-family:'Cairo',sans-serif;font-size:9px;
-    transition:color .2s;
+    gap:2px;padding:8px 2px;cursor:pointer;border:none;background:none;
+    color:var(--text3);font-family:'Cairo',sans-serif;font-size:9px;font-weight:600;
+    transition:all .2s;
   }
-  .mob-nav-btn .ico{font-size:20px;}
+  .mob-nav-btn .ico{font-size:19px;line-height:1;}
   .mob-nav-btn.active{color:var(--amber);}
-  .mob-nav-btn:active{opacity:.7;}
-  /* cards full width on mobile */
-  .card{margin-bottom:12px;}
-  .form-row{flex-direction:column;}
-  .form-row .form-group{width:100%!important;}
-  /* table scroll on mobile */
-  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
-  /* KPI 2 col */
-  .kpi-grid{grid-template-columns:1fr 1fr;gap:10px;}
-  .kpi-card{padding:14px 12px;}
-  .kpi-val{font-size:22px;}
-  /* hide less important topbar elements */
-  .user-name{display:none;}
-  /* splash mobile */
-  .splash-title{font-size:20px;}
-  .splash-icon{font-size:56px;}
+  .mob-nav-btn.active .ico{filter:drop-shadow(0 0 6px currentColor);}
+  .mob-nav-btn:active{transform:scale(.92);}
+
+  /* modal full screen on mobile */
+  .modal{width:95vw;padding:20px 16px;border-radius:16px 16px 0 0;position:fixed;bottom:0;left:2.5vw;right:2.5vw;top:auto;max-height:85vh;}
+  .modal-overlay{align-items:flex-end;}
 }
 </style>
 </head>
@@ -546,6 +613,32 @@ tr:hover td{background:rgba(255,255,255,.02);}
       <span class="user-name" id="u-name"></span>
       <span class="role-badge" id="u-role"></span>
       <button class="btn-logout" onclick="doLogout()">خروج</button>
+    </div>
+  </div>
+
+  <!-- Mobile info strip (shown below topbar on phones) -->
+  <div id="mob-info-strip">
+    <div class="mob-strip-left">
+      <div class="mob-strip-item">
+        <span class="mob-strip-label">الحساب</span>
+        <span class="mob-strip-val" id="mob-account">—</span>
+      </div>
+      <div style="width:1px;height:24px;background:var(--border2);opacity:.4;"></div>
+      <div class="mob-strip-item">
+        <span class="mob-strip-label">التاريخ</span>
+        <span class="mob-strip-val" id="mob-date">—</span>
+      </div>
+      <div style="width:1px;height:24px;background:var(--border2);opacity:.4;"></div>
+      <div class="mob-strip-item">
+        <span class="mob-strip-label">الإصدار</span>
+        <span class="mob-strip-ver">v1.2.6</span>
+      </div>
+    </div>
+    <div class="mob-theme-row">
+      <button class="theme-btn" data-t="dark" onclick="setTheme('dark')" title="داكن"></button>
+      <button class="theme-btn" data-t="light" onclick="setTheme('light')" title="فاتح"></button>
+      <button class="theme-btn" data-t="red" onclick="setTheme('red')" title="أحمر"></button>
+      <button class="theme-btn" data-t="green" onclick="setTheme('green')" title="أخضر"></button>
     </div>
   </div>
 
@@ -880,6 +973,10 @@ function setTheme(t){
   document.querySelectorAll('.theme-btn').forEach(b=>{
     b.classList.toggle('active',b.dataset.t===t);
   });
+  // update theme-color meta for browser chrome
+  const meta=document.querySelector('meta[name="theme-color"]');
+  const colors={dark:'#0d1b2a',light:'#eaf2fb',red:'#1f0a0a',green:'#081f10'};
+  if(meta) meta.content=colors[t]||'#0d1b2a';
 }
 (function initTheme(){
   const saved=localStorage.getItem('sc_theme')||'dark';
@@ -895,8 +992,11 @@ function setTheme(t){
 // ══════════════ TOPBAR DATE ══════════════
 function updateTopbarDate(){
   const now=new Date();
+  const dateStr=now.toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit',year:'numeric'});
   const el=document.getElementById('tb-date');
-  if(el) el.textContent=now.toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit',year:'numeric'});
+  if(el) el.textContent=dateStr;
+  const mobEl=document.getElementById('mob-date');
+  if(mobEl) mobEl.textContent=dateStr;
 }
 
 // ══════════════ SPLASH ══════════════
@@ -1023,6 +1123,8 @@ async function boot(profile){
   // populate topbar account
   const tbAcc=document.getElementById('tb-account');
   if(tbAcc) tbAcc.textContent=fullName;
+  const mobAcc=document.getElementById('mob-account');
+  if(mobAcc) mobAcc.textContent=fullName;
   updateTopbarDate();
 
   if(ROLE!=='admin'){
@@ -1131,12 +1233,15 @@ async function showContractorBalance(conId){
     });
     const entries=Object.values(bal).filter(b=>b.qty!==0);
     if(!entries.length){inner.innerHTML='<div class="empty"><div class="e-icon">✅</div><p>رصيد صفر — لا توجد مديونية</p></div>';return;}
-    let h='<table><thead><tr><th>الصنف</th><th>المديونية</th></tr></thead><tbody>';
+    let desk='<div class="desk-table"><table><thead><tr><th>الصنف</th><th>المديونية</th></tr></thead><tbody>';
+    let mob='<div class="mob-card-list">';
     entries.forEach(e=>{
-      h+=`<tr><td>${e.name}</td><td class="con-bal-pos">${e.qty.toLocaleString('ar')} 📦</td></tr>`;
+      desk+=`<tr><td>${e.name}</td><td class="con-bal-pos">${e.qty.toLocaleString('ar')} 📦</td></tr>`;
+      mob+=`<div class="mob-card-item"><div class="mob-card-row"><span class="mob-card-label">📦 ${e.name}</span><span style="color:var(--red2);font-weight:900;font-size:16px">${e.qty.toLocaleString('ar')}</span></div></div>`;
     });
-    h+='</tbody></table>';
-    inner.innerHTML=h;
+    desk+='</tbody></table></div>';
+    mob+='</div>';
+    inner.innerHTML=desk+mob;
   }catch(err){inner.innerHTML='<div class="empty"><p>خطأ في تحميل الرصيد</p></div>';}
 }
 
@@ -1219,22 +1324,45 @@ function clearLog(){
 
 function renderMvTable(rows,showDir=false){
   if(!rows||!rows.length)return'<div class="empty"><div class="e-icon">📭</div><p>لا توجد حركات</p></div>';
-  let h=`<table><thead><tr><th>التاريخ</th><th>الموقع</th><th>الصنف</th><th>النوع</th>${showDir?'<th>الاتجاه</th>':''}<th>الكمية</th><th>المقاول</th><th>ملاحظات</th></tr></thead><tbody>`;
+  // Desktop table
+  let desk=`<div class="desk-table"><table><thead><tr><th>التاريخ</th><th>الموقع</th><th>الصنف</th><th>النوع</th>${showDir?'<th>الاتجاه</th>':''}<th>الكمية</th><th>المقاول</th><th>ملاحظات</th></tr></thead><tbody>`;
+  // Mobile cards
+  let mob='<div class="mob-card-list">';
   rows.forEach(r=>{
     const dir=r.direction||'رئيسي';
+    const typeBadge=`<span class="badge badge-${r.movement_type}" style="font-size:11px">${r.movement_type||'—'}</span>`;
     const dirBadge=showDir?`<td><span class="badge badge-${dir==='داخلي'?'داخلي':dir==='تحويل'?'تحويل':'تسوية'}" style="font-size:10px">${dir}</span></td>`:'';
-    h+=`<tr>
+    desk+=`<tr>
       <td>${r.movement_date||'—'}</td>
       <td>${r.site?.name||'—'}</td>
       <td>${r.item?.name||'—'}</td>
-      <td><span class="badge badge-${r.movement_type}">${r.movement_type||'—'}</span></td>
+      <td>${typeBadge}</td>
       ${dirBadge}
       <td><strong>${(r.quantity||0).toLocaleString('ar')}</strong></td>
       <td>${r.contractor?.name||''}</td>
-      <td style="color:var(--text3);font-size:12px;max-width:200px">${r.note||''}</td>
+      <td style="color:var(--text3);font-size:12px">${r.note||''}</td>
     </tr>`;
+    mob+=`<div class="mob-card-item">
+      <div class="mob-card-header">
+        <div>
+          <div class="mob-card-title">${r.item?.name||'—'}</div>
+          <div class="mob-card-sub">${r.site?.name||'—'}${r.contractor?.name?' · '+r.contractor.name:''}</div>
+        </div>
+        <div style="text-align:left">
+          ${typeBadge}
+          <div style="font-size:18px;font-weight:900;color:var(--amber);margin-top:4px">${(r.quantity||0).toLocaleString('ar')}</div>
+        </div>
+      </div>
+      <div class="mob-card-row">
+        <span class="mob-card-label">📅 التاريخ</span>
+        <span class="mob-card-val">${r.movement_date||'—'}</span>
+      </div>
+      ${r.note?`<div class="mob-card-row"><span class="mob-card-label">📝 ملاحظة</span><span class="mob-card-val" style="color:var(--text3);font-size:12px">${r.note}</span></div>`:''}
+    </div>`;
   });
-  return h+'</tbody></table>';
+  desk+='</tbody></table></div>';
+  mob+='</div>';
+  return desk+mob;
 }
 
 // ══════════════ SAVE MOVEMENTS ══════════════
@@ -1335,12 +1463,24 @@ async function loadInventory(){
 }
 function renderInv(data){
   if(!data||!data.length){document.getElementById('inv-wrap').innerHTML='<div class="empty"><div class="e-icon">📦</div><p>لا توجد بيانات</p></div>';return;}
-  let h='<table><thead><tr><th>الموقع</th><th>الصنف</th><th>الرصيد</th></tr></thead><tbody>';
+  let desk='<div class="desk-table"><table><thead><tr><th>الموقع</th><th>الصنف</th><th>الرصيد</th></tr></thead><tbody>';
+  let mob='<div class="mob-card-list">';
   data.forEach(r=>{
     const c=r.qty>0?'var(--green2)':r.qty<0?'var(--red2)':'var(--text3)';
-    h+=`<tr><td>${r.site||'—'}</td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900;font-size:16px">${r.qty.toLocaleString('ar')}</td></tr>`;
+    desk+=`<tr><td>${r.site||'—'}</td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900;font-size:16px">${r.qty.toLocaleString('ar')}</td></tr>`;
+    mob+=`<div class="mob-card-item">
+      <div class="mob-card-header">
+        <div>
+          <div class="mob-card-title">${r.item||'—'}</div>
+          <div class="mob-card-sub">${r.site||'—'}</div>
+        </div>
+        <div style="font-size:22px;font-weight:900;color:${c}">${r.qty.toLocaleString('ar')}</div>
+      </div>
+    </div>`;
   });
-  document.getElementById('inv-wrap').innerHTML=h+'</tbody></table>';
+  desk+='</tbody></table></div>';
+  mob+='</div>';
+  document.getElementById('inv-wrap').innerHTML=desk+mob;
 }
 function filterInv(){
   const q=document.getElementById('inv-q').value.toLowerCase();
@@ -1368,13 +1508,29 @@ async function loadContractorsBal(){
     });
     const data=Object.values(bal);
     if(!data.length){document.getElementById('cb-wrap').innerHTML='<div class="empty"><div class="e-icon">✅</div><p>لا توجد مديونيات</p></div>';return;}
-    let h='<table><thead><tr><th>الموقع</th><th>المقاول</th><th>الصنف</th><th>المديونية</th><th></th></tr></thead><tbody>';
+    let desk='<div class="desk-table"><table><thead><tr><th>الموقع</th><th>المقاول</th><th>الصنف</th><th>المديونية</th></tr></thead><tbody>';
+    let mob='<div class="mob-card-list">';
     data.forEach(r=>{
       const c=r.qty>0?'var(--red2)':r.qty<0?'var(--green2)':'var(--text3)';
       const lbl=r.qty>0?'دين عليه':r.qty<0?'له فضل':'متصفي';
-      h+=`<tr><td>${r.site||'—'}</td><td><strong>${r.con||'—'}</strong></td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900">${Math.abs(r.qty).toLocaleString('ar')} — ${lbl}</td><td></td></tr>`;
+      const ico=r.qty>0?'🔴':r.qty<0?'🟢':'⚪';
+      desk+=`<tr><td>${r.site||'—'}</td><td><strong>${r.con||'—'}</strong></td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900">${Math.abs(r.qty).toLocaleString('ar')} — ${lbl}</td></tr>`;
+      mob+=`<div class="mob-card-item">
+        <div class="mob-card-header">
+          <div>
+            <div class="mob-card-title">${r.con||'—'}</div>
+            <div class="mob-card-sub">${r.item||'—'} · ${r.site||'—'}</div>
+          </div>
+          <div style="text-align:left">
+            <div style="font-size:11px;color:${c};font-weight:700">${ico} ${lbl}</div>
+            <div style="font-size:20px;font-weight:900;color:${c};margin-top:2px">${Math.abs(r.qty).toLocaleString('ar')}</div>
+          </div>
+        </div>
+      </div>`;
     });
-    document.getElementById('cb-wrap').innerHTML=h+'</tbody></table>';
+    desk+='</tbody></table></div>';
+    mob+='</div>';
+    document.getElementById('cb-wrap').innerHTML=desk+mob;
   }catch(e){document.getElementById('cb-wrap').innerHTML=`<div class="empty"><p>خطأ: ${e.message}</p></div>`;}
 }
 
@@ -1443,21 +1599,35 @@ async function loadSitesList(){
   document.getElementById('sites-list-wrap').innerHTML='<div class="loading"><div class="spinner"></div></div>';
   await loadSites();
   if(!SITES.length){document.getElementById('sites-list-wrap').innerHTML='<div class="empty"><div class="e-icon">📍</div><p>لا توجد مواقع</p></div>';return;}
-  let h='<table><thead><tr><th>الموقع</th><th>المشرف</th><th>الواتساب</th><th>الموقع الجغرافي</th><th></th></tr></thead><tbody>';
+  let desk='<div class="desk-table"><table><thead><tr><th>الموقع</th><th>المشرف</th><th>الواتساب</th><th>الموقع الجغرافي</th><th></th></tr></thead><tbody>';
+  let mob='<div class="mob-card-list">';
   SITES.forEach(s=>{
     const wa=s.supervisor_phone?`<a href="https://wa.me/+20${s.supervisor_phone.replace(/^0/,'')}" target="_blank" class="btn btn-wa btn-xs">💬 واتساب</a>`:'—';
     const map=s.maps_url?`<a href="${s.maps_url}" target="_blank" class="btn btn-blue btn-xs">📍 خريطة</a>`:'—';
-    h+=`<tr>
+    desk+=`<tr>
       <td><strong>${s.name}</strong></td>
       <td>${s.supervisor_name||'—'}</td>
       <td>${wa}</td>
       <td>${map}</td>
-      <td>
-        <button class="btn btn-ghost btn-xs" onclick="editSite('${s.id}')">✏️</button>
-      </td>
+      <td><button class="btn btn-ghost btn-xs" onclick="editSite('${s.id}')">✏️</button></td>
     </tr>`;
+    mob+=`<div class="mob-card-item">
+      <div class="mob-card-header">
+        <div>
+          <div class="mob-card-title">📍 ${s.name}</div>
+          <div class="mob-card-sub">${s.supervisor_name||'بدون مشرف'}</div>
+        </div>
+        <button class="btn btn-ghost btn-xs" onclick="editSite('${s.id}')">✏️ تعديل</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${s.supervisor_phone?`<a href="https://wa.me/+20${s.supervisor_phone.replace(/^0/,'')}" target="_blank" class="btn btn-wa btn-xs">💬 واتساب</a>`:''}
+        ${s.maps_url?`<a href="${s.maps_url}" target="_blank" class="btn btn-blue btn-xs">📍 خريطة</a>`:''}
+      </div>
+    </div>`;
   });
-  document.getElementById('sites-list-wrap').innerHTML=h+'</tbody></table>';
+  desk+='</tbody></table></div>';
+  mob+='</div>';
+  document.getElementById('sites-list-wrap').innerHTML=desk+mob;
 }
 
 function editSite(id){
@@ -1497,12 +1667,25 @@ async function loadContractorsList(){
   document.getElementById('cons-list-wrap').innerHTML='<div class="loading"><div class="spinner"></div></div>';
   await loadContractors();
   if(!CONS.length){document.getElementById('cons-list-wrap').innerHTML='<div class="empty"><div class="e-icon">👷</div><p>لا يوجد مقاولون</p></div>';return;}
-  let h='<table><thead><tr><th>المقاول</th><th>الموقع</th><th>واتساب</th><th></th></tr></thead><tbody>';
+  let desk='<div class="desk-table"><table><thead><tr><th>المقاول</th><th>الموقع</th><th>واتساب</th><th></th></tr></thead><tbody>';
+  let mob='<div class="mob-card-list">';
   CONS.forEach(c=>{
-    const wa=c.phone?`<a href="https://wa.me/+20${c.phone.replace(/^0/,'')}" target="_blank" class="btn btn-wa btn-xs">💬</a>`:'—';
-    h+=`<tr><td><strong>${c.name}</strong></td><td>${c.site?.name||'—'}</td><td>${wa}</td><td><button class="btn btn-danger btn-xs" onclick="deleteContractor('${c.id}')">حذف</button></td></tr>`;
+    const wa=c.phone?`<a href="https://wa.me/+20${c.phone.replace(/^0/,'')}" target="_blank" class="btn btn-wa btn-xs">💬 واتساب</a>`:'';
+    desk+=`<tr><td><strong>${c.name}</strong></td><td>${c.site?.name||'—'}</td><td>${wa||'—'}</td><td><button class="btn btn-danger btn-xs" onclick="deleteContractor('${c.id}')">حذف</button></td></tr>`;
+    mob+=`<div class="mob-card-item">
+      <div class="mob-card-header">
+        <div>
+          <div class="mob-card-title">👷 ${c.name}</div>
+          <div class="mob-card-sub">${c.site?.name||'—'}</div>
+        </div>
+        <button class="btn btn-danger btn-xs" onclick="deleteContractor('${c.id}')">🗑️ حذف</button>
+      </div>
+      ${c.phone?`<div>${wa}</div>`:''}
+    </div>`;
   });
-  document.getElementById('cons-list-wrap').innerHTML=h+'</tbody></table>';
+  desk+='</tbody></table></div>';
+  mob+='</div>';
+  document.getElementById('cons-list-wrap').innerHTML=desk+mob;
 }
 
 // ══════════════ ITEMS ══════════════
@@ -1521,9 +1704,18 @@ async function loadItemsList(){
   document.getElementById('items-list-wrap').innerHTML='<div class="loading"><div class="spinner"></div></div>';
   await loadItems();
   if(!ITEMS.length){document.getElementById('items-list-wrap').innerHTML='<div class="empty"><div class="e-icon">🔩</div><p>لا توجد أصناف</p></div>';return;}
-  let h='<table><thead><tr><th>الصنف</th><th>الوحدة</th></tr></thead><tbody>';
-  ITEMS.forEach(i=>{h+=`<tr><td>${i.name}</td><td>${i.unit||'—'}</td></tr>`;});
-  document.getElementById('items-list-wrap').innerHTML=h+'</tbody></table>';
+  let desk='<div class="desk-table"><table><thead><tr><th>الصنف</th><th>الوحدة</th></tr></thead><tbody>';
+  let mob='<div class="mob-card-list" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
+  ITEMS.forEach(i=>{
+    desk+=`<tr><td>${i.name}</td><td>${i.unit||'—'}</td></tr>`;
+    mob+=`<div class="mob-card-item" style="margin:0">
+      <div style="font-size:13px;font-weight:800;color:var(--text)">🔩 ${i.name}</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">${i.unit||'—'}</div>
+    </div>`;
+  });
+  desk+='</tbody></table></div>';
+  mob+='</div>';
+  document.getElementById('items-list-wrap').innerHTML=desk+mob;
 }
 
 // ══════════════ NAVIGATION ══════════════
@@ -1600,21 +1792,43 @@ async function loadUsersList(){
     const users=await GET('/rest/v1/user_profiles?select=*&order=created_at.desc');
     if(!users||!users.length){wrap.innerHTML='<div class="empty-state">لا يوجد مستخدمون</div>';return;}
     const siteMap={};SITES.forEach(s=>siteMap[s.id]=s.name);
-    wrap.innerHTML=`<table class="data-table"><thead><tr>
+    let desk=`<div class="desk-table"><table class="data-table"><thead><tr>
       <th>الاسم</th><th>الإيميل</th><th>الدور</th><th>الموقع</th><th>الإجراءات</th>
-    </tr></thead><tbody>${users.map((u,i)=>{
-      const safeU=JSON.stringify(u).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-      return `<tr>
+    </tr></thead><tbody>`;
+    let mob='<div class="mob-card-list">';
+    users.forEach(u=>{
+      const siteName=u.site_id?siteMap[u.site_id]||u.site_id:u.role==='admin'?'جميع المواقع':'-';
+      desk+=`<tr>
         <td>${u.full_name||'-'}</td>
         <td style="direction:ltr;text-align:right">${u.email||'-'}</td>
         <td><span class="badge ${u.role==='admin'?'badge-warn':'badge-ok'}">${u.role==='admin'?'أدمن':'مشرف'}</span></td>
-        <td>${u.site_id?siteMap[u.site_id]||u.site_id:u.role==='admin'?'جميع المواقع':'-'}</td>
+        <td>${siteName}</td>
         <td>
-          <button class="btn btn-ghost btn-sm" onclick="editUserById('${u.id}','${(u.full_name||'').replace(/'/g,"\'")}','${u.email||''}','${u.role||'supervisor'}','${u.site_id||''}')">✏️ تعديل</button>
-          <button class="btn btn-sm" style="background:var(--red2);color:#fff" onclick="deleteUser('${u.id}','${(u.full_name||'').replace(/'/g,"\'")}')">🗑️ حذف</button>
+          <button class="btn btn-ghost btn-sm" onclick="editUserById('${u.id}','${(u.full_name||'').replace(/'/g,"\\'")}','${u.email||''}','${u.role||'supervisor'}','${u.site_id||''}')">✏️</button>
+          <button class="btn btn-sm" style="background:var(--red2);color:#fff" onclick="deleteUser('${u.id}','${(u.full_name||'').replace(/'/g,"\\'")}')">🗑️</button>
         </td>
       </tr>`;
-    }).join('')}</tbody></table>`;
+      mob+=`<div class="mob-card-item">
+        <div class="mob-card-header">
+          <div>
+            <div class="mob-card-title">${u.full_name||'-'}</div>
+            <div class="mob-card-sub" style="direction:ltr;text-align:right">${u.email||''}</div>
+          </div>
+          <span class="badge ${u.role==='admin'?'badge-warn':'badge-ok'}">${u.role==='admin'?'أدمن':'مشرف'}</span>
+        </div>
+        <div class="mob-card-row">
+          <span class="mob-card-label">📍 الموقع</span>
+          <span class="mob-card-val">${siteName}</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn btn-ghost btn-xs" onclick="editUserById('${u.id}','${(u.full_name||'').replace(/'/g,"\\'")}','${u.email||''}','${u.role||'supervisor'}','${u.site_id||''}')">✏️ تعديل</button>
+          <button class="btn btn-xs" style="background:var(--red2);color:#fff" onclick="deleteUser('${u.id}','${(u.full_name||'').replace(/'/g,"\\'")}')">🗑️ حذف</button>
+        </div>
+      </div>`;
+    });
+    desk+='</tbody></table></div>';
+    mob+='</div>';
+    wrap.innerHTML=desk+mob;
   }catch(e){wrap.innerHTML=`<div class="empty-state" style="color:var(--red2)">خطأ: ${e.message}</div>`;}
 }
 
