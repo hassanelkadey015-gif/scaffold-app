@@ -743,7 +743,18 @@ function doLogout(){
 
 async function checkSession(){
   const t=localStorage.getItem('sb_t'),u=localStorage.getItem('sb_u');
-  if(t&&u){TOKEN=t;UID=u;await boot();}
+  if(t&&u){
+    // check if JWT expired before booting
+    try{
+      const payload=JSON.parse(atob(t.split('.')[1]));
+      if(payload.exp&&payload.exp*1000<Date.now()){
+        // token expired - clear and show login
+        localStorage.removeItem('sb_t');localStorage.removeItem('sb_u');
+        return;
+      }
+    }catch(e){}
+    TOKEN=t;UID=u;await boot();
+  }
 }
 
 // ══════════════ BOOT ══════════════
@@ -752,13 +763,14 @@ async function boot(){
   document.getElementById('app').style.display='block';
 
   // profile
+  let profileName='';
   try{
     const p=await GET(`/rest/v1/user_profiles?select=*&id=eq.${UID}`);
-    if(p&&p[0]){ROLE=p[0].role||'admin';SITE_ID=p[0].site_id;}
+    if(p&&p[0]){ROLE=p[0].role||'admin';SITE_ID=p[0].site_id;profileName=p[0].full_name||'';}
   }catch(e){}
 
   document.getElementById('u-role').textContent=ROLE==='admin'?'أدمن':'مشرف';
-  document.getElementById('u-name').textContent=p&&p[0]&&p[0].full_name?p[0].full_name:'حسن القاضي';
+  document.getElementById('u-name').textContent=profileName||'حسن القاضي';
 
   if(ROLE!=='admin'){
     document.getElementById('adm-sec').style.display='none';
