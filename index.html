@@ -692,18 +692,8 @@ let SITES=[], ITEMS=[], CONS=[];
 
 // ══════════════ HTTP ══════════════
 async function api(method,path,body){
-  const h={'apikey':KEY,'Content-Type':'application/json','Prefer':'return=minimal'};
-  h['Authorization']=`Bearer ${TOKEN||KEY}`;
+  const h={'apikey':KEY,'Content-Type':'application/json','Prefer':'return=minimal','Authorization':'Bearer '+KEY};
   const r=await fetch(SB+path,{method,headers:h,body:body?JSON.stringify(body):undefined});
-  if(r.status===401||r.status===403){
-    const e=await r.text();
-    if(e.includes('JWT expired')||e.includes('expired')){
-      toast('انتهت الجلسة، يرجى إعادة الدخول','err');
-      setTimeout(()=>doLogout(),1500);
-      throw new Error('انتهت الجلسة');
-    }
-    throw new Error(e);
-  }
   if(!r.ok){const e=await r.text();throw new Error(e);}
   const t=await r.text();return t?JSON.parse(t):[];
 }
@@ -712,65 +702,80 @@ const POST=(p,b)=>api('POST',p,b);
 const PATCH=(p,b)=>api('PATCH',p,b);
 const DEL=p=>api('DELETE',p);
 
-// ══════════════ AUTH ══════════════
+// ══════════════ AUTH (independent - no Supabase Auth) ══════════════
+// Simple hash for password storage check (SHA-256 via subtle crypto)
+async function hashPass(pass){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pass));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
 async function doLogin(){
   const raw=document.getElementById('li-user').value.trim();
   const pass=document.getElementById('li-pass').value;
+  if(!raw||!pass){showLoginErr('أدخل الإيميل وكلمة السر');return;}
   const email=raw.includes('@')?raw:raw+'@app.com';
   try{
-    const r=await fetch(`${SB}/auth/v1/token?grant_type=password`,{
-      method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},
-      body:JSON.stringify({email,password:pass})
-    });
-    const d=await r.json();
-    if(!r.ok)throw new Error(d.msg||'بيانات الدخول غير صحيحة');
-    TOKEN=d.access_token;UID=d.user.id;
-    localStorage.setItem('sb_t',TOKEN);localStorage.setItem('sb_u',UID);
-    await boot();
+    // Use anon key to query user_profiles directly
+    const h={'apikey':KEY,'Content-Type':'application/json','Authorization':'Bearer '+KEY};
+    const r=await fetch(SB+`/rest/v1/user_profiles?email=eq.${encodeURIComponent(email)}&select=*`,{headers:h});
+    const users=await r.json();
+    if(!users||!users.length)throw new Error('بيانات الدخول غير صحيحة');
+    const u=users[0];
+    const hashed=await hashPass(pass);
+    if(u.password_hash!==hashed)throw new Error('بيانات الدخول غير صحيحة');
+    // Login success
+    UID=u.id;ROLE=u.role||'supervisor';SITE_ID=u.site_id||null;
+    const session={uid:u.id,role:u.role,site_id:u.site_id,name:u.full_name,email:u.email,exp:Date.now()+8*3600000};
+    localStorage.setItem('sc_session',JSON.stringify(session));
+    await boot(u);
   }catch(e){
-    const el=document.getElementById('li-err');
-    el.textContent=e.message;el.style.display='block';
+    showLoginErr(e.message);
   }
 }
+
+function showLoginErr(msg){
+  const el=document.getElementById('li-err');
+  el.textContent=msg;el.style.display='block';
+}
+
 document.getElementById('li-pass').onkeydown=e=>{if(e.key==='Enter')doLogin();};
 
 function doLogout(){
-  TOKEN=null;UID=null;
-  localStorage.removeItem('sb_t');localStorage.removeItem('sb_u');
+  UID=null;ROLE='admin';SITE_ID=null;
+  localStorage.removeItem('sc_session');
   document.getElementById('app').style.display='none';
   document.getElementById('login-screen').style.display='flex';
+  document.getElementById('li-err').style.display='none';
 }
 
 async function checkSession(){
-  const t=localStorage.getItem('sb_t'),u=localStorage.getItem('sb_u');
-  if(t&&u){
-    // check if JWT expired before booting
-    try{
-      const payload=JSON.parse(atob(t.split('.')[1]));
-      if(payload.exp&&payload.exp*1000<Date.now()){
-        // token expired - clear and show login
-        localStorage.removeItem('sb_t');localStorage.removeItem('sb_u');
-        return;
-      }
-    }catch(e){}
-    TOKEN=t;UID=u;await boot();
-  }
+  try{
+    const s=JSON.parse(localStorage.getItem('sc_session')||'null');
+    if(s&&s.exp>Date.now()){
+      UID=s.uid;ROLE=s.role||'admin';SITE_ID=s.site_id||null;
+      await boot({id:s.uid,role:s.role,site_id:s.site_id,full_name:s.name,email:s.email});
+    }
+  }catch(e){}
 }
 
 // ══════════════ BOOT ══════════════
-async function boot(){
+async function boot(profile){
   document.getElementById('login-screen').style.display='none';
   document.getElementById('app').style.display='block';
 
-  // profile
-  let profileName='';
-  try{
-    const p=await GET(`/rest/v1/user_profiles?select=*&id=eq.${UID}`);
-    if(p&&p[0]){ROLE=p[0].role||'admin';SITE_ID=p[0].site_id;profileName=p[0].full_name||'';}
-  }catch(e){}
+  // use passed profile or fetch it
+  if(!profile){
+    try{
+      const h={'apikey':KEY,'Content-Type':'application/json','Authorization':'Bearer '+KEY};
+      const r=await fetch(SB+`/rest/v1/user_profiles?id=eq.${UID}&select=*`,{headers:h});
+      const p=await r.json();
+      if(p&&p[0])profile=p[0];
+    }catch(e){}
+  }
+  if(profile){ROLE=profile.role||'admin';SITE_ID=profile.site_id||null;}
 
   document.getElementById('u-role').textContent=ROLE==='admin'?'أدمن':'مشرف';
-  document.getElementById('u-name').textContent=profileName||'حسن القاضي';
+  document.getElementById('u-name').textContent=profile?.full_name||'حسن القاضي';
 
   if(ROLE!=='admin'){
     document.getElementById('adm-sec').style.display='none';
@@ -1146,19 +1151,19 @@ async function saveSite(){
     if(supEmail&&supPass&&siteId){
       toast('جاري إنشاء حساب المشرف...','ok');
       try{
-        const res=await api('POST','/rest/v1/rpc/create_supervisor',{
-          p_email:supEmail,p_password:supPass,
-          p_full_name:supName||name+' مشرف',p_site_id:siteId
-        });
-        if(res&&res.success===false){toast('تحذير: '+res.error,'err');}
-        else{
-          toast('تم إنشاء حساب المشرف ✅','ok');
-          if(supPhone){
-            const phone='+20'+supPhone.replace(/^0/,'');
-            const msg=`مرحباً ${supName||''}،\nتم إنشاء حسابك في منظومة الشدة المعدنية.\n\n🔗 الرابط: https://hassanelkadey015-gif.github.io/scaffold-app/\n📧 الإيميل: ${supEmail}\n🔑 كلمة السر: ${supPass}\n\n📋 صلاحياتك: مشاهدة وتسجيل حركات موقع ${name} فقط\n\nإشراف: حسن القاضي`;
-            const waUrl=`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
-            if(confirm('هل تريد إرسال بيانات الدخول على واتساب المشرف؟'))window.open(waUrl,'_blank');
-          }
+        const hashed=await hashPass(supPass);
+        const newId=crypto.randomUUID();
+        await api('POST','/rest/v1/user_profiles',[{
+          id:newId,full_name:supName||name+' مشرف',
+          email:supEmail,password_hash:hashed,
+          role:'supervisor',site_id:siteId
+        }]);
+        toast('تم إنشاء حساب المشرف ✅','ok');
+        if(supPhone){
+          const phone='+20'+supPhone.replace(/^0/,'');
+          const msg=`مرحباً ${supName||''}،\nتم إنشاء حسابك في منظومة الشدة المعدنية.\n\n🔗 الرابط: https://hassanelkadey015-gif.github.io/scaffold-app/\n📧 الإيميل: ${supEmail}\n🔑 كلمة السر: ${supPass}\n\n📋 صلاحياتك: مشاهدة وتسجيل حركات موقع ${name} فقط\n\nإشراف: حسن القاضي`;
+          const waUrl=`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+          if(confirm('هل تريد إرسال بيانات الدخول على واتساب المشرف؟'))window.open(waUrl,'_blank');
         }
       }catch(ex){toast('خطأ في إنشاء الحساب: '+ex.message,'err');}
     }
@@ -1326,7 +1331,7 @@ async function loadUsersList(){
   const wrap=document.getElementById('users-list-wrap');
   wrap.innerHTML='<div class="loading"><div class="spinner"></div></div>';
   try{
-    const users=await api('POST','/rest/v1/rpc/list_users',{});
+    const users=await GET('/rest/v1/user_profiles?select=*&order=created_at.desc');
     if(!users||!users.length){wrap.innerHTML='<div class="empty-state">لا يوجد مستخدمون</div>';return;}
     const siteMap={};SITES.forEach(s=>siteMap[s.id]=s.name);
     wrap.innerHTML=`<table class="data-table"><thead><tr>
@@ -1375,37 +1380,34 @@ async function saveUser(){
   if(role==='supervisor'&&!siteId){toast('اختر الموقع للمشرف','err');return;}
 
   try{
+    const siteName=siteId?(SITES.find(s=>s.id===siteId)||{name:''}).name:'جميع المواقع';
     if(editId){
-      // Update profile
-      const profileUpdate={full_name:fullName,role,site_id:role==='supervisor'?siteId:null};
-      await api('PATCH',`/rest/v1/user_profiles?id=eq.${editId}`,profileUpdate);
-      // If new password provided, update via RPC
-      if(pass){
-        try{
-          await api('POST','/rest/v1/rpc/update_user_password',{p_user_id:editId,p_password:pass});
-        }catch(ex){toast('تحديث كلمة السر: '+ex.message,'err');}
-      }
+      const upd={full_name:fullName,role,site_id:role==='supervisor'?siteId:null};
+      if(email)upd.email=email;
+      if(pass){upd.password_hash=await hashPass(pass);}
+      await api('PATCH',`/rest/v1/user_profiles?id=eq.${editId}`,upd);
       toast('تم تحديث المستخدم ✅','ok');
-    }else{
-      // Create new user via RPC
-      const siteName=siteId?(SITES.find(s=>s.id===siteId)||{name:''}).name:'جميع المواقع';
-      const res=await api('POST','/rest/v1/rpc/create_supervisor',{
-        p_email:email,p_password:pass,
-        p_full_name:fullName,
-        p_site_id:role==='supervisor'?siteId:'00000000-0000-0000-0000-000000000000'
-      });
-      if(res&&res.success===false)throw new Error(res.error);
-      // If admin role, update the profile to admin
-      if(role==='admin'&&res&&res.user_id){
-        await api('PATCH',`/rest/v1/user_profiles?id=eq.${res.user_id}`,{role:'admin',site_id:null});
+      // send new pass via whatsapp if phone
+      if(phone&&pass){
+        const wp='+20'+phone.replace(/^0/,'');
+        const msg=`مرحباً ${fullName}،\nتم تحديث بيانات دخولك.\n\n🔗 الرابط: https://hassanelkadey015-gif.github.io/scaffold-app/\n📧 الإيميل: ${email}\n🔑 كلمة السر الجديدة: ${pass}\n\nإشراف: حسن القاضي`;
+        if(confirm('إرسال كلمة السر الجديدة على واتساب؟'))window.open(`https://wa.me/${wp}?text=${encodeURIComponent(msg)}`,'_blank');
       }
+    }else{
+      // Create new user directly in user_profiles (no Supabase Auth)
+      const newId=crypto.randomUUID();
+      const hashed=await hashPass(pass);
+      const newUser={
+        id:newId,full_name:fullName,email,password_hash:hashed,
+        role,site_id:role==='supervisor'?siteId:null
+      };
+      await api('POST','/rest/v1/user_profiles',[newUser]);
       toast('تم إنشاء المستخدم ✅','ok');
-      // Send WhatsApp if phone provided
       if(phone){
         const wp='+20'+phone.replace(/^0/,'');
         const siteLine=role==='supervisor'?`\n📋 صلاحياتك: مشاهدة وتسجيل حركات موقع ${siteName} فقط`:'\n📋 صلاحياتك: أدمن — جميع المواقع';
         const msg=`مرحباً ${fullName}،\nتم إنشاء حسابك في منظومة الشدة المعدنية.\n\n🔗 الرابط: https://hassanelkadey015-gif.github.io/scaffold-app/\n📧 الإيميل: ${email}\n🔑 كلمة السر: ${pass}${siteLine}\n\nإشراف: حسن القاضي`;
-        if(confirm('هل تريد إرسال بيانات الدخول على واتساب؟'))window.open(`https://wa.me/${wp}?text=${encodeURIComponent(msg)}`,'_blank');
+        if(confirm('إرسال بيانات الدخول على واتساب؟'))window.open(`https://wa.me/${wp}?text=${encodeURIComponent(msg)}`,'_blank');
       }
     }
     clearUserForm();
@@ -1416,8 +1418,7 @@ async function saveUser(){
 async function deleteUser(userId,userName){
   if(!confirm(`هل أنت متأكد من حذف المستخدم "${userName}"؟\nسيتم حذف حسابه نهائياً`))return;
   try{
-    const res=await api('POST','/rest/v1/rpc/delete_user',{p_user_id:userId});
-    if(res&&res.success===false)throw new Error(res.error);
+    await api('DELETE',`/rest/v1/user_profiles?id=eq.${userId}`);
     toast('تم حذف المستخدم ✅','ok');
     await loadUsersList();
   }catch(e){toast('خطأ في الحذف: '+e.message,'err');}
