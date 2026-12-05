@@ -426,6 +426,8 @@ tr:hover td{background:rgba(255,255,255,.02);}
 
 /* ══════════ MOBILE CARDS (table → cards) ══════════ */
 .mob-card-list{display:none;}
+.mob-items-grid{display:none;}
+.mob-item-mini{margin-bottom:0;}
 .mob-card-item{
   background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
   padding:14px 16px;margin-bottom:10px;
@@ -443,7 +445,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 /* mob topbar info strip */
 #mob-info-strip{display:none;}
 
-@media(max-width:768px){
+@media(max-width:900px),(hover:none) and (pointer:coarse){
   /* layout */
   #sidebar{display:none;}
   #main{padding:10px 10px 90px;}
@@ -459,10 +461,10 @@ tr:hover td{background:rgba(255,255,255,.02);}
 
   /* mobile info strip below topbar */
   #mob-info-strip{
-    display:flex;align-items:center;justify-content:space-between;
+    display:flex!important;align-items:center;justify-content:space-between;
     background:var(--top-bg,rgba(10,22,40,.97));
     border-bottom:1px solid var(--border);
-    padding:6px 14px;gap:10px;
+    padding:7px 14px;gap:10px;
     position:sticky;top:54px;z-index:99;
     backdrop-filter:blur(20px);
   }
@@ -496,6 +498,8 @@ tr:hover td{background:rgba(255,255,255,.02);}
   /* hide desktop tables, show mobile cards */
   .desk-table{display:none!important;}
   .mob-card-list{display:block!important;}
+  .mob-items-grid{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;}
+  .mob-item-mini{margin-bottom:0;}
 
   /* hero */
   .dash-hero .hero-stats{flex-wrap:wrap;gap:10px;}
@@ -1705,10 +1709,10 @@ async function loadItemsList(){
   await loadItems();
   if(!ITEMS.length){document.getElementById('items-list-wrap').innerHTML='<div class="empty"><div class="e-icon">🔩</div><p>لا توجد أصناف</p></div>';return;}
   let desk='<div class="desk-table"><table><thead><tr><th>الصنف</th><th>الوحدة</th></tr></thead><tbody>';
-  let mob='<div class="mob-card-list" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
+  let mob='<div class="mob-card-list mob-items-grid">';
   ITEMS.forEach(i=>{
     desk+=`<tr><td>${i.name}</td><td>${i.unit||'—'}</td></tr>`;
-    mob+=`<div class="mob-card-item" style="margin:0">
+    mob+=`<div class="mob-card-item mob-item-mini">
       <div style="font-size:13px;font-weight:800;color:var(--text)">🔩 ${i.name}</div>
       <div style="font-size:11px;color:var(--text3);margin-top:4px">${i.unit||'—'}</div>
     </div>`;
