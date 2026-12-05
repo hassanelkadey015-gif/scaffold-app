@@ -1070,19 +1070,35 @@ async function saveSite(){
   if(!name){toast('أدخل اسم الموقع','err');return;}
   const body={name,supervisor_name:supName||null,supervisor_phone:supPhone||null,supervisor_email:supEmail||null,maps_url:mapsUrl||null,lat:lat||null,lng:lng||null};
   try{
+    let siteId=id;
     if(id){
       await PATCH(`/rest/v1/sites?id=eq.${id}`,body);
       toast('تم تحديث الموقع ✅','ok');
     }else{
-      await POST('/rest/v1/sites',[body]);
+      const h={'apikey':KEY,'Content-Type':'application/json','Authorization':`Bearer ${TOKEN||KEY}`,'Prefer':'return=representation'};
+      const r=await fetch(SB+'/rest/v1/sites',{method:'POST',headers:h,body:JSON.stringify([body])});
+      const d=await r.json();
+      siteId=d[0]?.id;
       toast('تم إضافة الموقع ✅','ok');
     }
-    // إرسال بيانات المشرف على واتساب
-    if(supPhone&&supPass&&supEmail){
-      const phone='+20'+supPhone.replace(/^0/,'');
-      const msg=`مرحباً ${supName||''}،\nتم إنشاء حسابك في منظومة الشدة المعدنية.\n\n🔗 الرابط: https://hassanelkadey015-gif.github.io/scaffold-app/\n📧 الإيميل: ${supEmail}\n🔑 كلمة السر: ${supPass}\n\nإشراف: حسن القاضي`;
-      const waUrl=`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
-      if(confirm('هل تريد إرسال بيانات الدخول على واتساب المشرف؟'))window.open(waUrl,'_blank');
+    if(supEmail&&supPass&&siteId){
+      toast('جاري إنشاء حساب المشرف...','ok');
+      try{
+        const res=await api('POST','/rest/v1/rpc/create_supervisor',{
+          p_email:supEmail,p_password:supPass,
+          p_full_name:supName||name+' مشرف',p_site_id:siteId
+        });
+        if(res&&res.success===false){toast('تحذير: '+res.error,'err');}
+        else{
+          toast('تم إنشاء حساب المشرف ✅','ok');
+          if(supPhone){
+            const phone='+20'+supPhone.replace(/^0/,'');
+            const msg=`مرحباً ${supName||''}،\nتم إنشاء حسابك في منظومة الشدة المعدنية.\n\n🔗 الرابط: https://hassanelkadey015-gif.github.io/scaffold-app/\n📧 الإيميل: ${supEmail}\n🔑 كلمة السر: ${supPass}\n\n📋 صلاحياتك: مشاهدة وتسجيل حركات موقع ${name} فقط\n\nإشراف: حسن القاضي`;
+            const waUrl=`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+            if(confirm('هل تريد إرسال بيانات الدخول على واتساب المشرف؟'))window.open(waUrl,'_blank');
+          }
+        }
+      }catch(ex){toast('خطأ في إنشاء الحساب: '+ex.message,'err');}
     }
     clearSiteForm();
     await loadSites();
