@@ -301,14 +301,15 @@ tr:last-child td{border-bottom:none;}
 tr:hover td{background:rgba(255,255,255,.02);}
 
 /* BADGES */
-.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
-.badge-وارد{background:rgba(39,174,96,.15);color:var(--green2);border:1px solid rgba(39,174,96,.2);}
-.badge-صادر{background:rgba(192,57,43,.15);color:var(--red2);border:1px solid rgba(192,57,43,.2);}
-.badge-مرتجع{background:rgba(41,128,185,.15);color:var(--blue2);border:1px solid rgba(41,128,185,.2);}
-.badge-تسوية{background:rgba(240,165,0,.15);color:var(--amber);border:1px solid rgba(240,165,0,.2);}
-.badge-تحويل{background:rgba(142,68,173,.15);color:#a855f7;border:1px solid rgba(142,68,173,.2);}
-.badge-داخلي{background:rgba(22,160,133,.15);color:#2dd4bf;border:1px solid rgba(22,160,133,.2);}
-.badge-افتتاحي{background:rgba(241,196,15,.15);color:#facc15;border:1px solid rgba(241,196,15,.2);}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:800;letter-spacing:.3px;}
+.badge-وارد{background:#1a4d2e;color:#4ade80;border:1.5px solid #22c55e;}
+.badge-صادر{background:#4a1010;color:#ff7070;border:1.5px solid #ef4444;}
+.badge-مرتجع{background:#0f2d4a;color:#60b4ff;border:1.5px solid #3b82f6;}
+.badge-تسوية{background:#3d2a00;color:#fbbf24;border:1.5px solid #f59e0b;}
+.badge-تحويل{background:#2d1a4a;color:#c084fc;border:1.5px solid #a855f7;}
+.badge-داخلي{background:#0a3330;color:#2dd4bf;border:1.5px solid #14b8a6;}
+.badge-افتتاحي{background:#3d3000;color:#fde047;border:1.5px solid #eab308;}
+.badge-خصم{background:#3d1a00;color:#fb923c;border:1.5px solid #f97316;}
 
 /* BUTTONS */
 .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;transition:all .15s;}
@@ -810,6 +811,37 @@ tr:hover td{background:rgba(255,255,255,.02);}
       </div>
 
       <!-- ══ MOVEMENTS LOG ══ -->
+      <!-- ══ SITE DETAIL PAGE ══ -->
+      <div class="page" id="page-site-detail">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="go('dash')">← رجوع</button>
+          <div class="page-title" style="margin-bottom:0" id="sd-title">📍 تفاصيل الموقع</div>
+        </div>
+        <!-- site info strip -->
+        <div id="sd-info" style="margin-bottom:16px"></div>
+        <!-- balance summary -->
+        <div id="sd-balance" style="margin-bottom:16px"></div>
+        <!-- movements log -->
+        <div class="card">
+          <div class="card-header" style="padding:16px 20px 0">
+            <h3>🔄 حركات الموقع</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select id="sd-dir" onchange="loadSiteDetailLog()" style="background:var(--glass);border:1px solid var(--border2);border-radius:7px;color:var(--text);padding:5px 10px;font-family:'Cairo',sans-serif;font-size:12px">
+                <option value="">كل الاتجاهات</option>
+                <option value="رئيسي">مخزن رئيسي</option>
+                <option value="داخلي">مقاول داخلي</option>
+                <option value="تحويل">تحويل</option>
+              </select>
+              <select id="sd-type" onchange="loadSiteDetailLog()" style="background:var(--glass);border:1px solid var(--border2);border-radius:7px;color:var(--text);padding:5px 10px;font-family:'Cairo',sans-serif;font-size:12px">
+                <option value="">كل الأنواع</option>
+                <option>وارد</option><option>صادر</option><option>مرتجع</option><option>تسوية</option><option>افتتاحي</option><option>داخلي</option><option>خصم</option>
+              </select>
+            </div>
+          </div>
+          <div id="sd-log-wrap" style="padding:12px"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+      </div>
+
       <div class="page" id="page-mv-log">
         <div class="page-title">🔄 سجل الحركات</div>
         <div class="filter-bar">
@@ -1307,15 +1339,13 @@ async function loadDash(){
     document.getElementById('k-tr').textContent=Math.round(tr).toLocaleString('ar');
     document.getElementById('k-int').textContent=intl.toLocaleString('ar');
 
-    // Sites cards
+    // Sites cards — ALL sites, click → site detail page
     let sc='<div class="sites-grid">';
-    sites.slice(0,12).forEach(s=>{
-      const mapBtn=s.maps_url?`<a href="${s.maps_url}" target="_blank" class="btn btn-ghost btn-xs" style="margin-top:8px">📍 الموقع الجغرافي</a>`:'';
-      const waBtn=s.supervisor_phone?`<a href="https://wa.me/+20${s.supervisor_phone.replace(/^0/,'')}" target="_blank" class="btn btn-wa btn-xs" style="margin-top:8px">💬 واتساب</a>`:'';
-      sc+=`<div class="site-card" onclick="go('inventory')">
+    sites.forEach(s=>{
+      sc+=`<div class="site-card" onclick="openSiteDetail('${s.id}','${s.name.replace(/'/g,"\'")}','${(s.supervisor_name||'').replace(/'/g,"\'")}','${(s.supervisor_phone||'')}','${(s.maps_url||'')}')">
         <div class="sc-name">📍 ${s.name}</div>
         ${s.supervisor_name?`<div class="sc-sup">👷 ${s.supervisor_name}</div>`:''}
-        <div style="display:flex;gap:8px;flex-wrap:wrap">${mapBtn}${waBtn}</div>
+        <div class="sc-hint" style="font-size:11px;color:var(--text3);margin-top:8px">اضغط لعرض الرصيد والحركات ←</div>
       </div>`;
     });
     sc+='</div>';
@@ -1874,6 +1904,7 @@ function go(name){
   document.getElementById(`page-${name}`)?.classList.add('active');
   document.getElementById(`n-${name}`)?.classList.add('active');
   if(name==='mv-log')loadLog();
+  else if(name==='site-detail'){/* loaded by openSiteDetail */}
   else if(name==='inventory')loadInventory();
   else if(name==='contractors-bal')loadContractorsBal();
   else if(name==='users-mgmt'){loadUsersList();fillUserSiteSelect();}
@@ -1881,6 +1912,115 @@ function go(name){
   else if(name==='contractors-mgmt')loadContractorsList();
   else if(name==='items-mgmt')loadItemsList();
   else if(name==='mv-transfer')loadTransfersLog();
+}
+
+// ══════════════ SITE DETAIL ══════════════
+let CURRENT_SITE_DETAIL = null;
+
+function openSiteDetail(siteId, siteName, supName, supPhone, mapsUrl){
+  CURRENT_SITE_DETAIL = {id:siteId, name:siteName, supName, supPhone, mapsUrl};
+  document.getElementById('sd-title').textContent = '📍 ' + siteName;
+
+  // Info strip
+  let info = `<div style="display:flex;gap:12px;flex-wrap:wrap">`;
+  if(supName) info += `<div style="background:var(--glass);border:1px solid var(--border2);border-radius:10px;padding:10px 16px"><div style="font-size:10px;color:var(--text3)">المشرف</div><div style="font-weight:800;color:var(--text)">👷 ${supName}</div></div>`;
+  if(supPhone){
+    const wa = `https://wa.me/+20${supPhone.replace(/^0/,'')}`;
+    info += `<div style="background:var(--glass);border:1px solid var(--border2);border-radius:10px;padding:10px 16px"><div style="font-size:10px;color:var(--text3)">الهاتف</div><a href="${wa}" target="_blank" style="font-weight:800;color:#25d366;text-decoration:none">💬 ${supPhone}</a></div>`;
+  }
+  if(mapsUrl) info += `<a href="${mapsUrl}" target="_blank" style="background:var(--glass);border:1px solid var(--border2);border-radius:10px;padding:10px 16px;text-decoration:none"><div style="font-size:10px;color:var(--text3)">الموقع</div><div style="font-weight:800;color:var(--blue2)">📍 خريطة Google</div></a>`;
+  info += `<button class="btn btn-primary btn-sm" onclick="quickAddMv('${siteId}')">➕ إضافة حركة</button>`;
+  info += '</div>';
+  document.getElementById('sd-info').innerHTML = info;
+
+  // Clear filters
+  document.getElementById('sd-dir').value = '';
+  document.getElementById('sd-type').value = '';
+
+  // Show page
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-site-detail').classList.add('active');
+
+  // Load data
+  loadSiteDetailBalance();
+  loadSiteDetailLog();
+}
+
+async function loadSiteDetailBalance(){
+  if(!CURRENT_SITE_DETAIL) return;
+  const siteId = CURRENT_SITE_DETAIL.id;
+  const wrap = document.getElementById('sd-balance');
+  wrap.innerHTML = '<div class="loading" style="padding:12px"><div class="spinner"></div></div>';
+  try{
+    const rows = await GET(`/rest/v1/movements?select=movement_type,quantity,direction,item:item_id(name)&site_id=eq.${siteId}`)||[];
+    // Warehouse balance per item
+    const wh = {}, fd = {};
+    rows.forEach(r=>{
+      const item = r.item?.name||'غير محدد';
+      if(r.direction !== 'داخلي'){
+        if(!wh[item]) wh[item]=0;
+        if(['وارد','تسوية','افتتاحي','مرتجع'].includes(r.movement_type)) wh[item]+=(r.quantity||0);
+        else if(r.movement_type==='صادر') wh[item]-=(r.quantity||0);
+      } else {
+        if(!fd[item]) fd[item]=0;
+        if(r.movement_type==='صادر'||r.movement_type==='خصم') fd[item]+=(r.quantity||0);
+        else if(r.movement_type==='وارد'||r.movement_type==='مرتجع') fd[item]-=(r.quantity||0);
+      }
+    });
+    const whTotal = Object.values(wh).reduce((a,v)=>a+v,0);
+    const fdTotal = Object.values(fd).filter(v=>v>0).reduce((a,v)=>a+v,0);
+    const grandTotal = whTotal + fdTotal;
+
+    // Summary row
+    let html = `<div class="summary-row">
+      <div class="summary-card warehouse"><div class="sc-label">🏭 رصيد المخزن</div><div class="sc-val">${whTotal.toLocaleString('ar')}</div><div class="sc-unit">وحدة في المخزن</div></div>
+      <div class="summary-card field"><div class="sc-label">🏗️ في الأرض</div><div class="sc-val">${fdTotal.toLocaleString('ar')}</div><div class="sc-unit">مع المقاولين</div></div>
+      <div class="summary-card total"><div class="sc-label">📊 الإجمالي</div><div class="sc-val">${grandTotal.toLocaleString('ar')}</div><div class="sc-unit">إجمالي الوحدات</div></div>
+    </div>`;
+
+    // Per-item breakdown
+    const allItems = new Set([...Object.keys(wh), ...Object.keys(fd)]);
+    if(allItems.size){
+      html += `<div class="card" style="margin-top:8px">
+        <div class="card-header" style="padding:12px 16px 0"><h3>📦 بيان تفصيلي بالأصناف</h3></div>
+        <div class="desk-table" style="padding:8px"><table><thead><tr><th>الصنف</th><th>🏭 المخزن</th><th>🏗️ الأرض</th><th>📊 الإجمالي</th></tr></thead><tbody>`;
+      let mob = '<div class="mob-card-list">';
+      [...allItems].sort().forEach(item=>{
+        const w = wh[item]||0, f = Math.max(0,fd[item]||0), t=w+f;
+        const cw = w>0?'var(--blue2)':w<0?'var(--red2)':'var(--text3)';
+        const ct = t>0?'var(--amber)':'var(--text3)';
+        html += `<tr><td><strong>${item}</strong></td><td style="color:${cw};font-weight:800">${w.toLocaleString('ar')}</td><td style="color:var(--green2);font-weight:800">${f.toLocaleString('ar')}</td><td style="color:${ct};font-weight:900">${t.toLocaleString('ar')}</td></tr>`;
+        mob += `<div class="mob-card-item"><div class="mob-card-header"><div><div class="mob-card-title">${item}</div><div class="mob-card-sub" style="margin-top:4px">مخزن: <b style="color:var(--blue2)">${w.toLocaleString('ar')}</b> · أرض: <b style="color:var(--green2)">${f.toLocaleString('ar')}</b></div></div><div style="font-size:22px;font-weight:900;color:${ct}">${t.toLocaleString('ar')}</div></div></div>`;
+      });
+      html += '</tbody></table></div>' + mob + '</div></div>';
+    }
+    wrap.innerHTML = html;
+  }catch(e){wrap.innerHTML=`<div class="empty"><p>خطأ: ${e.message}</p></div>`;}
+}
+
+async function loadSiteDetailLog(){
+  if(!CURRENT_SITE_DETAIL) return;
+  const siteId = CURRENT_SITE_DETAIL.id;
+  const wrap = document.getElementById('sd-log-wrap');
+  wrap.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  try{
+    const dir = document.getElementById('sd-dir').value;
+    const type = document.getElementById('sd-type').value;
+    let p = `/rest/v1/movements?select=*,item:item_id(name),contractor:contractor_id(name)&site_id=eq.${siteId}&order=movement_date.desc,created_at.desc&limit=200`;
+    if(dir) p += `&direction=eq.${encodeURIComponent(dir)}`;
+    if(type) p += `&movement_type=eq.${encodeURIComponent(type)}`;
+    const rows = await GET(p)||[];
+    wrap.innerHTML = renderMvTable(rows, true);
+  }catch(e){wrap.innerHTML=`<div class="empty"><p>خطأ: ${e.message}</p></div>`;}
+}
+
+function quickAddMv(siteId){
+  // Go to warehouse movement form and pre-select the site
+  go('mv-main');
+  setTimeout(()=>{
+    const sel = document.getElementById('mm-site');
+    if(sel) sel.value = siteId;
+  }, 100);
 }
 
 // ══════════════ TOAST ══════════════
