@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>منظومة الشدة المعدنية — حسن القاضي | v1.2.6</title>
+<title>منظومة الشدة المعدنية — حسن القاضي | v1.3.0</title>
 <!-- PWA -->
 <meta name="application-name" content="منظومة الشدة">
 <meta name="description" content="منظومة إدارة الشدة المعدنية والسقالات — حسن شريف القاضي">
@@ -93,7 +93,7 @@
   --grid-color:rgba(50,200,80,.03);--radial1:rgba(50,200,80,.07);--radial2:rgba(0,180,60,.05);
 }
 *{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'Cairo',sans-serif;background:var(--navy);color:var(--text);direction:rtl;min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s;}
+html{font-size:112%;}body{font-family:'Cairo',sans-serif;background:var(--navy);color:var(--text);direction:rtl;min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s;}
 
 /* ═══════════════ SCAFFOLD BG ═══════════════ */
 .scaffold-bg{
@@ -584,7 +584,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
     </div>
     <button class="login-btn" onclick="doLogin()">دخول إلى المنظومة</button>
     <div class="login-err" id="li-err"></div>
-    <div class="login-footer">منظومة إدارة الشدة المعدنية والسقالات &nbsp;|&nbsp; <span style="color:var(--amber)">v1.2.6</span></div>
+    <div class="login-footer">منظومة إدارة الشدة المعدنية والسقالات &nbsp;|&nbsp; <span style="color:var(--amber)">v1.3.0</span></div>
   </div>
 </div>
 
@@ -593,7 +593,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
   <div class="splash-icon">🏗️</div>
   <div class="splash-title">منظومة الشدة المعدنية</div>
   <div class="splash-sub">حسن شريف القاضي</div>
-  <div class="splash-ver">الإصدار v1.2.6</div>
+  <div class="splash-ver">الإصدار v1.3.0</div>
   <div class="splash-bar-wrap"><div class="splash-bar" id="splash-bar"></div></div>
   <div class="splash-info" id="splash-info">جارِ التحميل...</div>
 </div>
@@ -614,7 +614,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
       <div class="tb-info-sep"></div>
       <div class="tb-info-item">
         <span class="tb-info-label">الإصدار</span>
-        <span class="tb-info-value" style="color:var(--amber)">v1.2.6</span>
+        <span class="tb-info-value" style="color:var(--amber)">v1.3.0</span>
       </div>
       <div class="tb-info-sep"></div>
       <div class="tb-info-item">
@@ -651,7 +651,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
       <div style="width:1px;height:24px;background:var(--border2);opacity:.4;"></div>
       <div class="mob-strip-item">
         <span class="mob-strip-label">الإصدار</span>
-        <span class="mob-strip-ver">v1.2.6</span>
+        <span class="mob-strip-ver">v1.3.0</span>
       </div>
     </div>
     <div class="mob-theme-row">
@@ -995,7 +995,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
 // ══════════════ CONFIG ══════════════
 const SB = 'https://blmrtbtrrvhvmkyehzgt.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsbXJ0YnRycnZodm1reWVoemd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjUzNTksImV4cCI6MjExMjA0MTM1OX0.TUpHJWNmlkYoG6nZeGKuU0kjuE3eyEBioQ7wwAx0j6c';
-const APP_VER = 'v1.2.6';
+const APP_VER = 'v1.3.0';
 
 let TOKEN=null, UID=null, ROLE='admin', SITE_ID=null;
 let SITES=[], ITEMS=[], CONS=[];
@@ -1412,7 +1412,7 @@ async function saveMvMain(){
     await POST('/rest/v1/movements',[{
       site_id:siteId,item_id:itemId,movement_type:type,
       quantity:qty,movement_date:date,note:note||null,
-      created_by:UID,direction:'رئيسي'
+      direction:'رئيسي'
     }]);
     toast(`تم حفظ حركة ${type} بنجاح ✅`,'ok');
     resetForm('mm');loadDash();
@@ -1432,7 +1432,7 @@ async function saveMvInternal(){
     await POST('/rest/v1/movements',[{
       site_id:siteId,item_id:itemId,movement_type:type,
       quantity:qty,movement_date:date,note:note||null,
-      created_by:UID,direction:'داخلي',contractor_id:conId
+      direction:'داخلي',contractor_id:conId
     }]);
     toast(`تم تسجيل ${type} داخلي للمقاول ✅`,'ok');
     resetForm('mi');
@@ -1454,8 +1454,8 @@ async function saveMvTransfer(){
   const toName=SITES.find(s=>s.id===toId)?.name||'';
   try{
     await POST('/rest/v1/movements',[
-      {site_id:fromId,item_id:itemId,movement_type:'صادر',quantity:qty,movement_date:date,note:`تحويل إلى ${toName} — ${note}`,created_by:UID,direction:'تحويل',from_site_id:fromId,to_site_id:toId},
-      {site_id:toId,item_id:itemId,movement_type:'وارد',quantity:qty,movement_date:date,note:`تحويل من ${fromName} — ${note}`,created_by:UID,direction:'تحويل',from_site_id:fromId,to_site_id:toId}
+      {site_id:fromId,item_id:itemId,movement_type:'صادر',quantity:qty,movement_date:date,note:`تحويل إلى ${toName} — ${note}`,direction:'تحويل',from_site_id:fromId,to_site_id:toId},
+      {site_id:toId,item_id:itemId,movement_type:'وارد',quantity:qty,movement_date:date,note:`تحويل من ${fromName} — ${note}`,direction:'تحويل',from_site_id:fromId,to_site_id:toId}
     ]);
     toast('تم التحويل بنجاح ✅','ok');
     ['mt-item','mt-from','mt-to'].forEach(id=>document.getElementById(id).value='');
