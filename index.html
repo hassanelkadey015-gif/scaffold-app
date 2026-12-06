@@ -343,6 +343,22 @@ tr:hover td{background:rgba(255,255,255,.02);}
 .filter-bar select,.filter-bar input{background:rgba(255,255,255,.05);border:1px solid var(--border2);border-radius:7px;color:var(--text);padding:7px 12px;font-family:'Cairo',sans-serif;font-size:12px;outline:none;}
 .filter-bar select:focus,.filter-bar input:focus{border-color:var(--amber);}
 
+/* BALANCE TABS */
+.bal-tabs{display:flex;gap:8px;margin-bottom:12px;}
+.bal-tab{padding:9px 20px;border-radius:30px;border:1.5px solid var(--border2);background:var(--glass);color:var(--text2);font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:.2s;}
+.bal-tab.active{background:var(--amber);color:#000;border-color:var(--amber);box-shadow:0 2px 12px rgba(240,165,0,.3);}
+.bal-tab:hover:not(.active){border-color:var(--amber);color:var(--amber);}
+
+/* SUMMARY CARDS ROW */
+.summary-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+.summary-card{flex:1;min-width:140px;padding:12px 16px;background:var(--glass);border:1px solid var(--border2);border-radius:var(--radius2);text-align:center;}
+.summary-card .sc-label{font-size:11px;color:var(--text3);margin-bottom:4px;}
+.summary-card .sc-val{font-size:20px;font-weight:900;color:var(--amber);}
+.summary-card .sc-unit{font-size:10px;color:var(--text3);margin-top:2px;}
+.summary-card.warehouse .sc-val{color:var(--blue2);}
+.summary-card.field .sc-val{color:var(--green2);}
+.summary-card.total .sc-val{color:var(--amber);}
+
 /* PAGE TITLE */
 .page-title{font-size:24px;font-weight:900;color:var(--amber);margin-bottom:24px;display:flex;align-items:center;gap:12px;}
 .page-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(240,165,0,.3),transparent);}
@@ -824,7 +840,19 @@ tr:hover td{background:rgba(255,255,255,.02);}
         <div class="page-title">📦 الأرصدة الحالية</div>
         <div class="filter-bar">
           <select id="inv-site" onchange="loadInventory()"><option value="">كل المواقع</option></select>
+          <input type="text" id="inv-site-search" oninput="filterInvBySite()" placeholder="🔍 ابحث بالاسم أو رقم الموقع...">
           <input type="text" id="inv-q" oninput="filterInv()" placeholder="🔍 بحث عن صنف...">
+        </div>
+        <!-- رصيد إجمالي summary cards -->
+        <div id="inv-summary-wrap" style="margin-bottom:12px"></div>
+        <!-- tabs: مخزن / أرض + quick add -->
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <div class="bal-tabs" id="inv-tabs" style="margin-bottom:0;flex:1">
+            <button class="bal-tab active" onclick="switchBalTab('warehouse')" id="tab-warehouse">🏭 رصيد المخزن</button>
+            <button class="bal-tab" onclick="switchBalTab('field')" id="tab-field">🏗️ رصيد في الأرض</button>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="go('mv-main')" style="white-space:nowrap">➕ حركة مخزن</button>
+          <button class="btn btn-ghost btn-sm" onclick="go('mv-internal')" style="white-space:nowrap">➕ حركة مقاول</button>
         </div>
         <div class="card"><div id="inv-wrap"><div class="loading"><div class="spinner"></div></div></div></div>
       </div>
@@ -836,6 +864,8 @@ tr:hover td{background:rgba(255,255,255,.02);}
           <select id="cb-site" onchange="loadContractorsBal()"><option value="">كل المواقع</option></select>
           <select id="cb-con" onchange="loadContractorsBal()"><option value="">كل المقاولين</option></select>
         </div>
+        <!-- رصيد إجمالي للمقاولين -->
+        <div id="cb-summary-wrap" style="margin-bottom:12px"></div>
         <div class="card"><div id="cb-wrap"><div class="loading"><div class="spinner"></div></div></div></div>
       </div>
 
@@ -1445,29 +1475,86 @@ async function loadTransfersLog(){
 
 // ══════════════ INVENTORY ══════════════
 let invData=[];
+// Current balance tab: 'warehouse' | 'field'
+let invBalTab='warehouse';
+let invDataAll={}; // { warehouse:[], field:[] }
+
 async function loadInventory(){
   document.getElementById('inv-wrap').innerHTML='<div class="loading"><div class="spinner"></div></div>';
+  const summWrap=document.getElementById('inv-summary-wrap');
+  if(summWrap)summWrap.innerHTML='';
   try{
     let p='/rest/v1/movements?select=site_id,item_id,movement_type,quantity,direction,site:site_id(name),item:item_id(name)';
     const site=document.getElementById('inv-site').value;
     if(site)p+=`&site_id=eq.${site}`;
     if(ROLE!=='admin'&&SITE_ID)p+=`&site_id=eq.${SITE_ID}`;
     const rows=await GET(p)||[];
-    const bal={};
+
+    // warehouse balance: وارد/افتتاحي/تسوية = +qty, صادر (non-internal) = -qty
+    const wh={};
+    // field balance (رصيد في الأرض): internal صادر = +qty (sent to contractor), internal وارد/مرتجع = -qty (returned)
+    const fd={};
+
     rows.forEach(r=>{
-      if(r.direction==='داخلي')return; // exclude internal movements from site balance
       const k=`${r.site_id}|${r.item_id}`;
-      if(!bal[k])bal[k]={site:r.site?.name,item:r.item?.name,qty:0};
-      if(['وارد','تسوية','افتتاحي','مرتجع'].includes(r.movement_type))bal[k].qty+=(r.quantity||0);
-      else if(r.movement_type==='صادر')bal[k].qty-=(r.quantity||0);
+      const isInternal=r.direction==='داخلي';
+
+      if(!isInternal){
+        // Warehouse movements
+        if(!wh[k])wh[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,qty:0};
+        if(['وارد','تسوية','افتتاحي','مرتجع'].includes(r.movement_type))wh[k].qty+=(r.quantity||0);
+        else if(r.movement_type==='صادر')wh[k].qty-=(r.quantity||0);
+      } else {
+        // Field (with contractors) movements
+        if(!fd[k])fd[k]={site:r.site?.name,item:r.item?.name,site_id:r.site_id,qty:0};
+        if(r.movement_type==='صادر'||r.movement_type==='خصم')fd[k].qty+=(r.quantity||0);
+        else if(r.movement_type==='وارد'||r.movement_type==='مرتجع')fd[k].qty-=(r.quantity||0);
+      }
     });
-    invData=Object.values(bal).filter(b=>b.qty!==0).sort((a,b)=>(a.site||'').localeCompare(b.site||'','ar'));
+
+    invDataAll.warehouse=Object.values(wh).sort((a,b)=>(a.site||'').localeCompare(b.site||'','ar'));
+    invDataAll.field=Object.values(fd).filter(b=>b.qty>0).sort((a,b)=>(a.site||'').localeCompare(b.site||'','ar'));
+
+    // Build summary totals per item
+    const totWh={},totFd={};
+    invDataAll.warehouse.forEach(r=>{if(!totWh[r.item])totWh[r.item]=0;totWh[r.item]+=r.qty;});
+    invDataAll.field.forEach(r=>{if(!totFd[r.item])totFd[r.item]=0;totFd[r.item]+=r.qty;});
+    const whTotal=Object.values(totWh).reduce((a,v)=>a+v,0);
+    const fdTotal=Object.values(totFd).reduce((a,v)=>a+v,0);
+    const grandTotal=whTotal+fdTotal;
+
+    if(summWrap){
+      summWrap.innerHTML=`<div class="summary-row">
+        <div class="summary-card warehouse"><div class="sc-label">🏭 رصيد المخزن</div><div class="sc-val">${whTotal.toLocaleString('ar')}</div><div class="sc-unit">وحدة في المخزن</div></div>
+        <div class="summary-card field"><div class="sc-label">🏗️ رصيد في الأرض</div><div class="sc-val">${fdTotal.toLocaleString('ar')}</div><div class="sc-unit">وحدة مع المقاولين</div></div>
+        <div class="summary-card total"><div class="sc-label">📊 الإجمالي الكلي</div><div class="sc-val">${grandTotal.toLocaleString('ar')}</div><div class="sc-unit">إجمالي الوحدات</div></div>
+      </div>`;
+    }
+
+    invData=invDataAll[invBalTab]||[];
     renderInv(invData);
   }catch(e){document.getElementById('inv-wrap').innerHTML=`<div class="empty"><p>خطأ: ${e.message}</p></div>`;}
 }
+
+function switchBalTab(tab){
+  invBalTab=tab;
+  document.querySelectorAll('.bal-tab').forEach(b=>b.classList.remove('active'));
+  const btn=document.getElementById(`tab-${tab}`);
+  if(btn)btn.classList.add('active');
+  invData=invDataAll[tab]||[];
+  const q=document.getElementById('inv-q')?.value?.toLowerCase()||'';
+  const sq=document.getElementById('inv-site-search')?.value?.toLowerCase()||'';
+  let filtered=invData;
+  if(sq)filtered=filtered.filter(r=>(r.site||'').toLowerCase().includes(sq));
+  if(q)filtered=filtered.filter(r=>(r.item||'').toLowerCase().includes(q)||(r.site||'').toLowerCase().includes(q));
+  renderInv(filtered);
+}
+
 function renderInv(data){
   if(!data||!data.length){document.getElementById('inv-wrap').innerHTML='<div class="empty"><div class="e-icon">📦</div><p>لا توجد بيانات</p></div>';return;}
-  let desk='<div class="desk-table"><table><thead><tr><th>الموقع</th><th>الصنف</th><th>الرصيد</th></tr></thead><tbody>';
+  const isField=invBalTab==='field';
+  const col3=isField?'رصيد الأرض (مع المقاولين)':'رصيد المخزن';
+  let desk=`<div class="desk-table"><table><thead><tr><th>الموقع</th><th>الصنف</th><th>${col3}</th></tr></thead><tbody>`;
   let mob='<div class="mob-card-list">';
   data.forEach(r=>{
     const c=r.qty>0?'var(--green2)':r.qty<0?'var(--red2)':'var(--text3)';
@@ -1478,7 +1565,10 @@ function renderInv(data){
           <div class="mob-card-title">${r.item||'—'}</div>
           <div class="mob-card-sub">${r.site||'—'}</div>
         </div>
-        <div style="font-size:22px;font-weight:900;color:${c}">${r.qty.toLocaleString('ar')}</div>
+        <div style="text-align:left">
+          <div style="font-size:9px;color:var(--text3);margin-bottom:2px">${isField?'🏗️ في الأرض':'🏭 المخزن'}</div>
+          <div style="font-size:22px;font-weight:900;color:${c}">${r.qty.toLocaleString('ar')}</div>
+        </div>
       </div>
     </div>`;
   });
@@ -1487,13 +1577,20 @@ function renderInv(data){
   document.getElementById('inv-wrap').innerHTML=desk+mob;
 }
 function filterInv(){
-  const q=document.getElementById('inv-q').value.toLowerCase();
-  renderInv(q?invData.filter(r=>(r.item||'').toLowerCase().includes(q)||(r.site||'').toLowerCase().includes(q)):invData);
+  const q=(document.getElementById('inv-q')?.value||'').toLowerCase();
+  const sq=(document.getElementById('inv-site-search')?.value||'').toLowerCase();
+  let filtered=invData;
+  if(sq)filtered=filtered.filter(r=>(r.site||'').toLowerCase().includes(sq));
+  if(q)filtered=filtered.filter(r=>(r.item||'').toLowerCase().includes(q)||(r.site||'').toLowerCase().includes(q));
+  renderInv(filtered);
 }
+function filterInvBySite(){filterInv();}
 
 // ══════════════ CONTRACTORS BALANCE ══════════════
 async function loadContractorsBal(){
   document.getElementById('cb-wrap').innerHTML='<div class="loading"><div class="spinner"></div></div>';
+  const summWrap=document.getElementById('cb-summary-wrap');
+  if(summWrap)summWrap.innerHTML='';
   try{
     let p='/rest/v1/movements?select=site_id,item_id,contractor_id,movement_type,quantity,site:site_id(name),item:item_id(name),contractor:contractor_id(name)&direction=eq.داخلي';
     const site=document.getElementById('cb-site').value;
@@ -1506,36 +1603,81 @@ async function loadContractorsBal(){
     rows.forEach(r=>{
       if(!r.contractor_id)return;
       const k=`${r.contractor_id}|${r.item_id}`;
-      if(!bal[k])bal[k]={site:r.site?.name,con:r.contractor?.name,item:r.item?.name,qty:0};
+      if(!bal[k])bal[k]={site:r.site?.name,con:r.contractor?.name,con_id:r.contractor_id,item:r.item?.name,qty:0};
       if(r.movement_type==='صادر'||r.movement_type==='خصم')bal[k].qty+=(r.quantity||0);
       else if(r.movement_type==='وارد'||r.movement_type==='مرتجع')bal[k].qty-=(r.quantity||0);
     });
     const data=Object.values(bal);
+
+    // Build summary: total debt per contractor
+    const conTotals={};
+    data.forEach(r=>{
+      if(!conTotals[r.con])conTotals[r.con]={name:r.con,total:0,items:0};
+      if(r.qty>0){conTotals[r.con].total+=r.qty;conTotals[r.con].items++;}
+    });
+    const conArr=Object.values(conTotals).filter(c=>c.total>0).sort((a,b)=>b.total-a.total);
+    const grandDebt=conArr.reduce((a,c)=>a+c.total,0);
+
+    if(summWrap&&conArr.length){
+      let sc=`<div class="summary-row">
+        <div class="summary-card field"><div class="sc-label">👷 عدد المقاولين المدينين</div><div class="sc-val">${conArr.length}</div><div class="sc-unit">مقاول</div></div>
+        <div class="summary-card total"><div class="sc-label">📦 إجمالي المديونيات</div><div class="sc-val">${grandDebt.toLocaleString('ar')}</div><div class="sc-unit">وحدة في الأرض</div></div>
+      </div>`;
+      // Top contractors breakdown
+      if(conArr.length>0){
+        sc+='<div class="summary-row">';
+        conArr.slice(0,4).forEach(c=>{
+          sc+=`<div class="summary-card" style="cursor:pointer" onclick="filterCbByCon('${c.name}')">
+            <div class="sc-label">👷 ${c.name}</div>
+            <div class="sc-val" style="color:var(--red2)">${c.total.toLocaleString('ar')}</div>
+            <div class="sc-unit">${c.items} صنف مدين</div>
+          </div>`;
+        });
+        sc+='</div>';
+      }
+      summWrap.innerHTML=sc;
+    }
+
     if(!data.length){document.getElementById('cb-wrap').innerHTML='<div class="empty"><div class="e-icon">✅</div><p>لا توجد مديونيات</p></div>';return;}
     let desk='<div class="desk-table"><table><thead><tr><th>الموقع</th><th>المقاول</th><th>الصنف</th><th>المديونية</th></tr></thead><tbody>';
     let mob='<div class="mob-card-list">';
-    data.forEach(r=>{
-      const c=r.qty>0?'var(--red2)':r.qty<0?'var(--green2)':'var(--text3)';
-      const lbl=r.qty>0?'دين عليه':r.qty<0?'له فضل':'متصفي';
-      const ico=r.qty>0?'🔴':r.qty<0?'🟢':'⚪';
-      desk+=`<tr><td>${r.site||'—'}</td><td><strong>${r.con||'—'}</strong></td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900">${Math.abs(r.qty).toLocaleString('ar')} — ${lbl}</td></tr>`;
-      mob+=`<div class="mob-card-item">
-        <div class="mob-card-header">
-          <div>
-            <div class="mob-card-title">${r.con||'—'}</div>
-            <div class="mob-card-sub">${r.item||'—'} · ${r.site||'—'}</div>
+    // Group by contractor for better readability
+    const byConName={};
+    data.forEach(r=>{if(!byConName[r.con])byConName[r.con]=[];byConName[r.con].push(r);});
+    Object.entries(byConName).sort((a,b)=>a[0].localeCompare(b[0],'ar')).forEach(([cname,rows])=>{
+      const conDebt=rows.reduce((a,r)=>a+(r.qty>0?r.qty:0),0);
+      rows.forEach(r=>{
+        const c=r.qty>0?'var(--red2)':r.qty<0?'var(--green2)':'var(--text3)';
+        const lbl=r.qty>0?'دين عليه':r.qty<0?'له فضل':'متصفي';
+        const ico=r.qty>0?'🔴':r.qty<0?'🟢':'⚪';
+        desk+=`<tr><td>${r.site||'—'}</td><td><strong>${r.con||'—'}</strong></td><td>${r.item||'—'}</td><td style="color:${c};font-weight:900">${Math.abs(r.qty).toLocaleString('ar')} — ${lbl}</td></tr>`;
+        mob+=`<div class="mob-card-item">
+          <div class="mob-card-header">
+            <div>
+              <div class="mob-card-title">${r.con||'—'}</div>
+              <div class="mob-card-sub">${r.item||'—'} · ${r.site||'—'}</div>
+            </div>
+            <div style="text-align:left">
+              <div style="font-size:11px;color:${c};font-weight:700">${ico} ${lbl}</div>
+              <div style="font-size:20px;font-weight:900;color:${c};margin-top:2px">${Math.abs(r.qty).toLocaleString('ar')}</div>
+            </div>
           </div>
-          <div style="text-align:left">
-            <div style="font-size:11px;color:${c};font-weight:700">${ico} ${lbl}</div>
-            <div style="font-size:20px;font-weight:900;color:${c};margin-top:2px">${Math.abs(r.qty).toLocaleString('ar')}</div>
-          </div>
-        </div>
-      </div>`;
+        </div>`;
+      });
     });
     desk+='</tbody></table></div>';
     mob+='</div>';
     document.getElementById('cb-wrap').innerHTML=desk+mob;
   }catch(e){document.getElementById('cb-wrap').innerHTML=`<div class="empty"><p>خطأ: ${e.message}</p></div>`;}
+}
+
+function filterCbByCon(name){
+  // Find contractor by name and set dropdown
+  const sel=document.getElementById('cb-con');
+  for(let i=0;i<sel.options.length;i++){
+    if(sel.options[i].text===name){sel.value=sel.options[i].value;break;}
+  }
+  loadContractorsBal();
 }
 
 // ══════════════ SITES ══════════════
